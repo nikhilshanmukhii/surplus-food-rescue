@@ -434,6 +434,7 @@
         feedback: [],
         allProfiles: [],
         adminsList: [],
+        sessions: [],
         settings: { notify_new_meal: true, notify_claim: true, notify_expiring_soon: true, notify_handover: true, expiring_soon_hours: 2, max_posts_per_hour: 3, max_open_listings: 5, user_capacity: 5000 },
         profileMap: {},
         pendingUndoHiddenIds: new Set(),
@@ -441,12 +442,14 @@
         lastPostedRef: null,
         desktopSiteMode: true,
         showTrashInHandovers: false,
+        reportTab: 'listings', // 'listings' | 'sessions'
         drawerListingId: null,
         authMode: 'signin',
         authExpanded: false,
         loading: true,
         realtimeChannel: null,
-        filters: { browseDiet: 'all', browseCat: 'all', browseQ: '', reportStatus: 'all', reportDiet: 'all', reportQ: '', auditQ: '', usersRole: 'all', usersQ: '' },
+        tracker: { id: null, accessToken: null, openedAtMs: 0, activeMs: 0, visibleSinceMs: 0, timer: null, ended: false },
+        filters: { browseDiet: 'all', browseCat: 'all', browseQ: '', reportStatus: 'all', reportDiet: 'all', reportQ: '', sessionQ: '', auditQ: '', usersRole: 'all', usersQ: '' },
         donorDraft: { title: '', category: 'Meals', categoryOther: '', diet_type: 'veg', servings: '15', locationChip: 'Hostel Block A', locationOther: '', drop_off_note: '', notes: '', photoFile: null, photoPreview: '' }
       };
 
@@ -475,7 +478,111 @@
       const dietLbl = (d) => d === 'non_veg' ? 'Non-Veg' : d === 'vegan' ? 'Vegan' : 'Veg';
       const defaultExp = () => { const d = new Date(Date.now() + 2 * 3600000); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
       const statusBadge = (st, exp = false) => st === 'available' && exp ? `<span class="badge red">Expired</span>` : st === 'available' ? `<span class="badge green">Available</span>` : st === 'claimed' ? `<span class="badge amber">Claimed</span>` : st === 'picked_up' ? `<span class="badge teal">Picked Up</span>` : `<span class="badge red">Cancelled</span>`;
-      const actionBadge = (a) => `<span class="badge ${['posted','restored'].includes(a)?'green':['claimed'].includes(a)?'amber':['cancelled','soft_deleted','permanently_deleted'].includes(a)?'red':'teal'}">${esc(String(a).replace(/_/g,' '))}</span>`;
+      const actionBadge = (a) => `<span class="badge ${['posted','restored','login'].includes(a)?'green':['claimed'].includes(a)?'amber':['cancelled','soft_deleted','permanently_deleted'].includes(a)?'red':'teal'}">${esc(String(a).replace(/_/g,' '))}</span>`;
+      const fmtDur = (sec) => { const s = Math.max(0, Math.floor(Number(sec) || 0)); const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); const rem = s % 60; if (h > 0) return `${h}h ${m}m`; if (m > 0) return `${m}m ${rem}s`; return `${rem}s`; };
+      const isOnlineSession = (s) => !s.app_exited_at && (Date.now() - new Date(s.last_seen_at).getTime() <= 60000);
+      const detectDevice = () => (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth <= 768) ? 'Mobile' : 'Desktop';
+
+      // Session, Foreground Screen-Time & Presence Tracker
+      function computeTrackerDurations() {
+        const t = state.tracker;
+        const now = Date.now();
+        const extra = (document.visibilityState === 'visible' && t.visibleSinceMs > 0) ? (now - t.visibleSinceMs) : 0;
+        const activeSec = Math.max(0, Math.floor((t.activeMs + extra) / 1000));
+        const totalSec = t.openedAtMs > 0 ? Math.max(activeSec, Math.floor((now - t.openedAtMs) / 1000)) : 0;
+        return { activeSec, totalSec };
+      }
+
+      async function startUserSession() {
+        if (!state.user || state.tracker.id) return;
+        const { data: sessData } = await sb.auth.getSession();
+        const accessToken = sessData?.session?.access_token || null;
+        const nowMs = Date.now();
+        const role = state.isAdmin ? 'admin' : (state.profile?.role || 'user');
+        const name = state.profile?.full_name || state.user.user_metadata?.full_name || state.user.email?.split('@')[0] || 'User';
+        const { data, error } = await sb.from('sfr_user_sessions').insert({
+          user_id: state.user.id,
+          user_name: name,
+          user_email: state.user.email || '',
+          user_role: role,
+          app_opened_at: new Date(nowMs).toISOString(),
+          last_seen_at: new Date(nowMs).toISOString(),
+          active_screen_seconds: 0,
+          total_stay_seconds: 0,
+          exit_reason: 'active',
+          device_type: detectDevice(),
+          last_route: location.hash || '#/browse'
+        }).select('id').single();
+        if (error || !data) return;
+        state.tracker = {
+          id: data.id,
+          accessToken,
+          openedAtMs: nowMs,
+          activeMs: 0,
+          visibleSinceMs: document.visibilityState === 'visible' ? nowMs : 0,
+          ended: false,
+          timer: setInterval(() => flushUserSession('active', false), 30000)
+        };
+      }
+
+      async function flushUserSession(reason = 'active', useKeepalive = false) {
+        const t = state.tracker;
+        if (!t.id || t.ended) return;
+        const { activeSec, totalSec } = computeTrackerDurations();
+        const nowIso = new Date().toISOString();
+        const payload = {
+          last_seen_at: nowIso,
+          active_screen_seconds: activeSec,
+          total_stay_seconds: totalSec,
+          last_route: location.hash || '#/browse',
+          user_role: state.isAdmin ? 'admin' : (state.profile?.role || 'user')
+        };
+        if (reason !== 'active') {
+          payload.app_exited_at = nowIso;
+          payload.exit_reason = reason;
+          t.ended = true;
+          clearInterval(t.timer);
+        }
+        if (useKeepalive && t.accessToken) {
+          try {
+            fetch(`${SUPABASE_URL}/rest/v1/sfr_user_sessions?id=eq.${encodeURIComponent(t.id)}`, {
+              method: 'PATCH',
+              keepalive: true,
+              headers: {
+                apikey: SUPABASE_ANON_KEY,
+                Authorization: `Bearer ${t.accessToken}`,
+                'Content-Type': 'application/json',
+                Prefer: 'return=minimal'
+              },
+              body: JSON.stringify(payload)
+            }).catch(() => {});
+          } catch {}
+          return;
+        }
+        try { await sb.from('sfr_user_sessions').update(payload).eq('id', t.id); } catch {}
+      }
+
+      async function signOutCleanly() {
+        await flushUserSession('sign_out', false);
+        clearInterval(state.tracker.timer);
+        state.tracker = { id: null, accessToken: null, openedAtMs: 0, activeMs: 0, visibleSinceMs: 0, timer: null, ended: false };
+        await sb.auth.signOut();
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        const t = state.tracker;
+        if (!t.id || t.ended) return;
+        if (document.visibilityState === 'hidden') {
+          if (t.visibleSinceMs > 0) { t.activeMs += Date.now() - t.visibleSinceMs; t.visibleSinceMs = 0; }
+          flushUserSession('active', true);
+        } else {
+          t.visibleSinceMs = Date.now();
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        if (state.tracker.id && !state.tracker.ended) flushUserSession('tab_close', true);
+      });
       const refPill = (c) => c ? `<button type="button" class="ref-pill" data-copy-ref="${esc(c)}">${esc(c)} ${I.copy}</button>` : '';
 
       // Client-side EXIF Stripping + WebP Compression via Canvas
@@ -552,16 +659,19 @@
         state.profileMap = prof ? { [state.user.id]: prof } : {};
 
         if (state.isAdmin) {
-          const [pAll, aAll, fAll] = await Promise.all([
+          const [pAll, aAll, fAll, sAll] = await Promise.all([
             sb.from('sfr_profiles').select('*').order('created_at', { ascending: false }),
             sb.from('sfr_admins').select('*').order('added_at', { ascending: true }),
-            sb.from('sfr_feedback').select('*').order('created_at', { ascending: false })
+            sb.from('sfr_feedback').select('*').order('created_at', { ascending: false }),
+            sb.from('sfr_user_sessions').select('*').order('app_opened_at', { ascending: false }).limit(300)
           ]);
           state.allProfiles = pAll.data || [];
           state.adminsList = aAll.data || [];
           state.feedback = fAll.data || [];
+          state.sessions = sAll.data || [];
           state.allProfiles.forEach((m) => { state.profileMap[m.id] = m; });
         } else {
+          state.sessions = [];
           const ids = new Set();
           state.listings.forEach((l) => {
             if (['claimed', 'picked_up'].includes(l.status)) {
@@ -583,6 +693,7 @@
           .on('postgres_changes', { event: '*', schema: 'public', table: 'sfr_listings' }, async () => { await loadAll(); render(); })
           .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sfr_activity_log' }, async () => { await loadAll(); render(); })
           .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sfr_notifications' }, async () => { await loadAll(); render(); })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'sfr_user_sessions' }, async () => { if (state.isAdmin) { await loadAll(); render(); } })
           .subscribe();
       }
 
@@ -606,9 +717,17 @@
         showToast('CSV report exported.');
       }
       function exportJSON() {
-        const payload = { exported_at: new Date().toISOString(), project: 'wvcbtaeeplsddnuhtbyb', listings: state.listings, profiles: state.allProfiles, admins: state.adminsList, activity_log: state.activityLog, feedback: state.feedback, settings: state.settings };
+        const payload = { exported_at: new Date().toISOString(), project: 'wvcbtaeeplsddnuhtbyb', listings: state.listings, profiles: state.allProfiles, admins: state.adminsList, activity_log: state.activityLog, user_sessions: state.sessions, feedback: state.feedback, settings: state.settings };
         downloadFile(`save-meal-backup-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(payload, null, 2), 'application/json');
         showToast('Full JSON backup exported.');
+      }
+      function exportSessionsCSV() {
+        const cell = (v) => /[",\n\r]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g,'""')}"` : String(v ?? '');
+        const head = ['User Name','Email','Role','App Opened / Login','App Exited / Log Off','Active Screen (sec)','Total Stay (sec)','Device','Last Route','Exit Reason'];
+        const lines = [head.map(cell).join(',')];
+        state.sessions.forEach((s) => lines.push([s.user_name, s.user_email, s.user_role, s.app_opened_at, s.app_exited_at || 'Online Now', s.active_screen_seconds, s.total_stay_seconds, s.device_type, s.last_route, s.exit_reason].map(cell).join(',')));
+        downloadFile(`save-meal-sessions-${new Date().toISOString().slice(0,10)}.csv`, lines.join('\r\n'), 'text/csv;charset=utf-8');
+        showToast('Sessions CSV exported.');
       }
 
       // Modals & Drawers
@@ -782,7 +901,7 @@
         m.innerHTML = `<form id="ob-form" class="modal-box beam-card"><div><div class="eyebrow">Welcome to Save Meal</div><h2>Complete your profile</h2><p class="muted">Select a starting role. Switch anytime in Profile.</p></div><div class="flow-divider"></div><div class="role-grid"><button type="button" class="role-option on" data-obr="receiver"><strong>Receiver</strong><span>Browse & claim meals</span></button><button type="button" class="role-option" data-obr="donor"><strong>Donor</strong><span>Post surplus meals</span></button></div><div class="field"><label for="ob-n">Full Name</label><input id="ob-n" value="${esc(state.user.user_metadata?.full_name || state.user.email?.split('@')[0] || '')}" required minlength="2"></div><div class="field"><label for="ob-p">Mobile (+91, 10 digits)</label><div class="phone-row"><div class="phone-prefix">+91</div><input id="ob-p" type="tel" maxlength="11" placeholder="98765 43210" required></div></div><div class="field"><label for="ob-o">Org / Hostel / NGO</label><input id="ob-o" placeholder="e.g. Hostel Block A" required></div><button class="btn btn-primary btn-full" type="submit">Save & Continue</button><button class="btn btn-ghost btn-sm btn-full" type="button" id="ob-out">Sign Out</button></form>`;
         const pEl = document.getElementById('ob-p'); pEl.addEventListener('input', () => fmt55(pEl));
         m.querySelectorAll('[data-obr]').forEach((b) => { b.onclick = () => { role = b.dataset.obr; m.querySelectorAll('[data-obr]').forEach((x) => x.classList.toggle('on', x === b)); }; });
-        document.getElementById('ob-out').onclick = () => sb.auth.signOut();
+        document.getElementById('ob-out').onclick = signOutCleanly;
         document.getElementById('ob-form').onsubmit = async (e) => {
           e.preventDefault();
           const d = normalizePhone(pEl.value);
@@ -1039,7 +1158,7 @@
           </div>
 
           <div class="card">
-            <div class="row-between" style="margin-bottom:10px;"><h2>Recent Activity</h2><button class="btn btn-ghost btn-sm" data-go="#/admin/audit">View Audit Log →</button></div>
+            <div class="row-between" style="margin-bottom:10px;"><div class="row-actions"><h2>Recent Activity</h2><span class="badge green">${new Set(state.sessions.filter(isOnlineSession).map((s)=>s.user_id)).size} Online Now</span></div><button class="btn btn-ghost btn-sm" data-go="#/admin/audit">View Audit Log →</button></div>
             ${state.activityLog.slice(0, 6).map((a) => `<div class="kv-row"><div>${actionBadge(a.action)} <strong style="margin-left:4px;">${esc(a.ref_code || '')}</strong> <span class="tiny">${esc(a.details || '')}</span></div><span class="tiny">${esc(fmtDT(a.created_at))}</span></div>`).join('') || `<p class="tiny">No activity logged yet.</p>`}
           </div>
         `;
@@ -1080,7 +1199,13 @@
         return `
           <div class="row-between"><div><div class="eyebrow amber">Management</div><h1>Users & Roles</h1></div><span class="tiny">${rows.length} profile(s)</span></div>
           <div class="row-between"><input id="u-q" type="search" placeholder="Search name, org, or phone..." value="${esc(f.usersQ)}" style="max-width:340px;"><div class="chip-row">${[['all','All'],['donor','Donors'],['receiver','Receivers'],['admin','Admins']].map(([k,v]) => `<button class="chip ${f.usersRole===k?'on':''}" data-ur="${k}">${v}</button>`).join('')}</div></div>
-          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Org</th><th>Phone</th><th>Joined</th><th>Totals</th></tr></thead><tbody>${rows.map((u) => `<tr><td><strong>${esc(u.full_name)}</strong></td><td><span class="badge ${u.role==='donor'?'green':'teal'}">${esc(u.role)}</span></td><td>${esc(u.org_name || '—')}</td><td class="mono tiny">${esc(fmtPhone(u.phone))}</td><td class="tiny">${esc(fmtDT(u.created_at))}</td><td class="tiny">${state.listings.filter((l)=>l.donor_id===u.id).length} posted · ${state.listings.filter((l)=>l.claimed_by===u.id).length} claimed</td></tr>`).join('') || `<tr><td colspan="6" style="text-align:center;padding:22px;">No matching users.</td></tr>`}</tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Org</th><th>Phone</th><th>Visits / Screen Time</th><th>Status / Last Active</th></tr></thead><tbody>${rows.map((u) => {
+            const uSess = state.sessions.filter((s) => s.user_id === u.id);
+            const totSec = uSess.reduce((acc, s) => acc + (Number(s.active_screen_seconds) || 0), 0);
+            const online = uSess.some(isOnlineSession);
+            const lastSeen = uSess[0]?.last_seen_at || u.created_at;
+            return `<tr><td><strong>${esc(u.full_name)}</strong><div class="tiny">${state.listings.filter((l)=>l.donor_id===u.id).length} posted · ${state.listings.filter((l)=>l.claimed_by===u.id).length} claimed</div></td><td><span class="badge ${u.role==='donor'?'green':'teal'}">${esc(u.role)}</span></td><td>${esc(u.org_name || '—')}</td><td class="mono tiny">${esc(fmtPhone(u.phone))}</td><td class="tiny"><strong>${uSess.length}</strong> visits · ${fmtDur(totSec)}</td><td>${online ? '<span class="badge green">Online Now</span>' : `<span class="tiny">${esc(fmtDT(lastSeen))}</span>`}</td></tr>`;
+          }).join('') || `<tr><td colspan="6" style="text-align:center;padding:22px;">No matching users.</td></tr>`}</tbody></table></div>
         `;
       }
 
@@ -1097,6 +1222,8 @@
 
       function admReports() {
         const f = state.filters;
+        const onlineUsers = new Set(state.sessions.filter(isOnlineSession).map((s) => s.user_id)).size;
+        const sessFiltered = state.sessions.filter((s) => !f.sessionQ || `${s.user_name} ${s.user_email} ${s.user_role} ${s.device_type} ${s.last_route} ${s.exit_reason}`.toLowerCase().includes(f.sessionQ.toLowerCase()));
         const rows = state.listings.filter((l) => {
           if (l.deleted_at) return false;
           if (f.reportStatus === 'expired') { if (!(l.status === 'available' && isExp(l))) return false; }
@@ -1106,10 +1233,24 @@
           return true;
         });
         return `
-          <div class="row-between"><div><div class="eyebrow amber">Management</div><h1>Reports & Activity Log</h1></div><button class="btn btn-primary btn-sm" id="btn-csv">Export CSV</button></div>
-          <div class="row-between"><input id="rp-q" type="search" placeholder="Search Ref ID, title, category..." value="${esc(f.reportQ)}" style="max-width:340px;"><div class="chip-row">${[['all','All'],['available','Available'],['claimed','Claimed'],['picked_up','Picked Up'],['expired','Expired'],['cancelled','Cancelled']].map(([k,v]) => `<button class="chip ${f.reportStatus===k?'on':''}" data-rs="${k}">${v}</button>`).join('')}</div></div>
-          <div class="chip-row">${[['all','All Diets'],['veg','Veg'],['non_veg','Non-Veg'],['vegan','Vegan']].map(([k,v]) => `<button class="chip ${f.reportDiet===k?'on':''}" data-rd="${k}">${v}</button>`).join('')}</div>
-          <div class="table-wrap"><table><thead><tr><th>Photo</th><th>Ref</th><th>Meal</th><th>Desk</th><th>Status</th><th>Expires</th><th>Action</th></tr></thead><tbody>${rows.length ? rows.map((l) => `<tr class="clickable" data-open-dr="${esc(l.id)}"><td>${l.photo_url ? `<img src="${esc(l.photo_url)}" class="photo-thumb" alt="">` : '<span class="tiny">—</span>'}</td><td>${refPill(l.ref_code)}</td><td><strong>${esc(l.title)}</strong><div class="tiny">${esc(l.category)} · ${l.servings} srv · ${esc(dietLbl(l.diet_type))}</div></td><td>${l.drop_off_confirmed ? '<span class="badge blue">Confirmed</span>' : `<button class="btn btn-ghost btn-sm" data-adm-upd="dropoff" data-id="${esc(l.id)}">Confirm</button>`}</td><td>${statusBadge(l.status, isExp(l))}</td><td class="tiny">${esc(fmtDT(l.expires_at))}</td><td><button class="btn btn-ghost btn-sm" data-open-dr="${esc(l.id)}">Drawer</button></td></tr>`).join('') : `<tr><td colspan="7" style="text-align:center;padding:22px;">No matching records.</td></tr>`}</tbody></table></div>
+          <div class="row-between">
+            <div><div class="eyebrow amber">Management</div><h1>Reports & Activity Log</h1></div>
+            <div class="row-actions">
+              <div class="tab-bar"><button class="tab-btn ${state.reportTab==='listings'?'on':''}" id="rt-listings">Meal Listings</button><button class="tab-btn ${state.reportTab==='sessions'?'on':''}" id="rt-sessions">User Sessions (${onlineUsers} Online)</button></div>
+              <button class="btn btn-primary btn-sm" id="${state.reportTab==='sessions'?'btn-sess-csv':'btn-csv'}">${state.reportTab==='sessions'?'Export Sessions CSV':'Export CSV'}</button>
+            </div>
+          </div>
+          ${state.reportTab === 'sessions' ? `
+            <div class="row-between"><input id="ss-q" type="search" placeholder="Search user, email, role, device, route..." value="${esc(f.sessionQ)}" style="max-width:340px;"><span class="badge green">${onlineUsers} Online Now · ${sessFiltered.length} sessions</span></div>
+            <div class="table-wrap"><table><thead><tr><th>User</th><th>Login / Open</th><th>Exit / Log Off</th><th>Active Screen</th><th>Total Stay</th><th>Device</th><th>Last Screen</th><th>Exit Reason</th></tr></thead><tbody>${sessFiltered.length ? sessFiltered.map((s) => {
+              const online = isOnlineSession(s);
+              return `<tr><td><strong>${esc(s.user_name || 'User')}</strong><div class="tiny">${esc(s.user_email || '')} · ${esc(s.user_role || '')}</div></td><td class="tiny">${esc(fmtDT(s.app_opened_at))}</td><td>${online ? '<span class="badge green">Online Now</span>' : `<span class="tiny">${esc(fmtDT(s.app_exited_at || s.last_seen_at))}</span>`}</td><td class="mono tiny">${fmtDur(s.active_screen_seconds)}</td><td class="mono tiny">${fmtDur(s.total_stay_seconds)}</td><td class="tiny">${esc(s.device_type)}</td><td class="mono tiny">${esc(s.last_route || '—')}</td><td><span class="badge ${s.exit_reason==='active'?'green':s.exit_reason==='sign_out'?'teal':'amber'}">${esc(s.exit_reason)}</span></td></tr>`;
+            }).join('') : `<tr><td colspan="8" style="text-align:center;padding:22px;">No session records yet.</td></tr>`}</tbody></table></div>
+          ` : `
+            <div class="row-between"><input id="rp-q" type="search" placeholder="Search Ref ID, title, category..." value="${esc(f.reportQ)}" style="max-width:340px;"><div class="chip-row">${[['all','All'],['available','Available'],['claimed','Claimed'],['picked_up','Picked Up'],['expired','Expired'],['cancelled','Cancelled']].map(([k,v]) => `<button class="chip ${f.reportStatus===k?'on':''}" data-rs="${k}">${v}</button>`).join('')}</div></div>
+            <div class="chip-row">${[['all','All Diets'],['veg','Veg'],['non_veg','Non-Veg'],['vegan','Vegan']].map(([k,v]) => `<button class="chip ${f.reportDiet===k?'on':''}" data-rd="${k}">${v}</button>`).join('')}</div>
+            <div class="table-wrap"><table><thead><tr><th>Photo</th><th>Ref</th><th>Meal</th><th>Desk</th><th>Status</th><th>Expires</th><th>Action</th></tr></thead><tbody>${rows.length ? rows.map((l) => `<tr class="clickable" data-open-dr="${esc(l.id)}"><td>${l.photo_url ? `<img src="${esc(l.photo_url)}" class="photo-thumb" alt="">` : '<span class="tiny">—</span>'}</td><td>${refPill(l.ref_code)}</td><td><strong>${esc(l.title)}</strong><div class="tiny">${esc(l.category)} · ${l.servings} srv · ${esc(dietLbl(l.diet_type))}</div></td><td>${l.drop_off_confirmed ? '<span class="badge blue">Confirmed</span>' : `<button class="btn btn-ghost btn-sm" data-adm-upd="dropoff" data-id="${esc(l.id)}">Confirm</button>`}</td><td>${statusBadge(l.status, isExp(l))}</td><td class="tiny">${esc(fmtDT(l.expires_at))}</td><td><button class="btn btn-ghost btn-sm" data-open-dr="${esc(l.id)}">Drawer</button></td></tr>`).join('') : `<tr><td colspan="7" style="text-align:center;padding:22px;">No matching records.</td></tr>`}</tbody></table></div>
+          `}
         `;
       }
 
@@ -1148,7 +1289,7 @@
             <div class="kpi-card blue"><span class="kpi-lbl">Account Capacity</span><span class="kpi-val" style="font-size:20px;">${state.allProfiles.length} / ${cap.toLocaleString()}</span><span class="tiny">RLS isolated sfr_*</span></div>
             <div class="kpi-card amber"><span class="kpi-lbl">Anti-Spam Policy</span><span class="kpi-val" style="font-size:20px;">${state.settings.max_posts_per_hour}/hr · ${state.settings.max_open_listings} open</span><span class="tiny">Admin bypass on</span></div>
           </div>
-          <div class="card"><h3>Realtime Channels & Table Counts</h3><div class="kv-row"><span class="tiny">sfr_listings</span><strong>${state.listings.length} total (${state.listings.filter((l)=>l.deleted_at).length} trash)</strong></div><div class="kv-row"><span class="tiny">sfr_activity_log</span><strong>${state.activityLog.length} events</strong></div><div class="kv-row"><span class="tiny">sfr_notifications</span><strong>${state.notifications.length} (current user)</strong></div><div class="kv-row"><span class="tiny">sfr_feedback</span><strong>${state.feedback.length} messages</strong></div></div>
+          <div class="card"><h3>Realtime Channels & Table Counts</h3><div class="kv-row"><span class="tiny">sfr_listings</span><strong>${state.listings.length} total (${state.listings.filter((l)=>l.deleted_at).length} trash)</strong></div><div class="kv-row"><span class="tiny">sfr_user_sessions</span><strong>${state.sessions.length} visits (${new Set(state.sessions.filter(isOnlineSession).map((s)=>s.user_id)).size} online now)</strong></div><div class="kv-row"><span class="tiny">sfr_activity_log</span><strong>${state.activityLog.length} events</strong></div><div class="kv-row"><span class="tiny">sfr_notifications</span><strong>${state.notifications.length} (current user)</strong></div><div class="kv-row"><span class="tiny">sfr_feedback</span><strong>${state.feedback.length} messages</strong></div></div>
         `;
       }
 
@@ -1210,15 +1351,18 @@
         }
 
         document.querySelectorAll('[data-go]').forEach((el) => { el.onclick = () => { location.hash = el.dataset.go; }; });
-        document.getElementById('btn-out')?.addEventListener('click', () => sb.auth.signOut());
-        document.getElementById('pr-out')?.addEventListener('click', () => sb.auth.signOut());
+        document.getElementById('btn-out')?.addEventListener('click', signOutCleanly);
+        document.getElementById('pr-out')?.addEventListener('click', signOutCleanly);
         document.getElementById('btn-fb')?.addEventListener('click', openFeedbackModal);
         document.getElementById('btn-nf')?.addEventListener('click', openNotifsModal);
         document.getElementById('btn-toggle-vp')?.addEventListener('click', () => { state.desktopSiteMode = !state.desktopSiteMode; render(); });
         document.getElementById('btn-walkin')?.addEventListener('click', openWalkInModal);
         document.getElementById('card-add-meal')?.addEventListener('click', openWalkInModal);
         document.getElementById('btn-csv')?.addEventListener('click', exportCSV);
+        document.getElementById('btn-sess-csv')?.addEventListener('click', exportSessionsCSV);
         document.getElementById('btn-json')?.addEventListener('click', exportJSON);
+        document.getElementById('rt-listings')?.addEventListener('click', () => { state.reportTab = 'listings'; render(); });
+        document.getElementById('rt-sessions')?.addEventListener('click', () => { state.reportTab = 'sessions'; render(); });
         document.getElementById('ho-active')?.addEventListener('click', () => { state.showTrashInHandovers = false; render(); });
         document.getElementById('ho-trash')?.addEventListener('click', () => { state.showTrashInHandovers = true; render(); });
         bindCopy(); bindAdmActs(); renderOnboarding();
@@ -1284,7 +1428,7 @@
 
         // Admin filters & settings
         const bindSearch = (id, key) => { const el = document.getElementById(id); if (el) el.oninput = (e) => { state.filters[key] = e.target.value; const p = e.target.selectionStart; render(); const n = document.getElementById(id); n.focus(); n.setSelectionRange(p, p); }; };
-        bindSearch('u-q', 'usersQ'); bindSearch('rp-q', 'reportQ'); bindSearch('au-q', 'auditQ');
+        bindSearch('u-q', 'usersQ'); bindSearch('rp-q', 'reportQ'); bindSearch('ss-q', 'sessionQ'); bindSearch('au-q', 'auditQ');
         document.querySelectorAll('[data-ur]').forEach((b) => { b.onclick = () => { state.filters.usersRole = b.dataset.ur; render(); }; });
         document.querySelectorAll('[data-rs]').forEach((b) => { b.onclick = () => { state.filters.reportStatus = b.dataset.rs; render(); }; });
         document.querySelectorAll('[data-rd]').forEach((b) => { b.onclick = () => { state.filters.reportDiet = b.dataset.rd; render(); }; });
@@ -1316,7 +1460,7 @@
         });
       }
 
-      window.addEventListener('hashchange', () => { closeDrawer(); render(); window.scrollTo(0, 0); });
+      window.addEventListener('hashchange', () => { closeDrawer(); render(); window.scrollTo(0, 0); if (state.tracker.id) flushUserSession('active', false); });
 
       sb.auth.onAuthStateChange(async (event, session) => {
         if (event === 'PASSWORD_RECOVERY') {
@@ -1327,8 +1471,15 @@
           return;
         }
         const nextU = session?.user || null;
-        if ((nextU?.id || null) !== (state.user?.id || null)) { state.user = nextU; subscribeRT(); }
-        await loadAll(); state.loading = false; render();
+        if ((nextU?.id || null) !== (state.user?.id || null)) {
+          state.user = nextU;
+          subscribeRT();
+          await loadAll();
+          if (nextU) startUserSession();
+        } else {
+          await loadAll();
+        }
+        state.loading = false; render();
       });
 
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -1341,7 +1492,9 @@
       (async () => {
         const { data } = await sb.auth.getSession();
         state.user = data?.session?.user || null;
-        subscribeRT(); await loadAll(); state.loading = false; render();
+        subscribeRT(); await loadAll();
+        if (state.user) startUserSession();
+        state.loading = false; render();
       })();
     })();
   </script>
