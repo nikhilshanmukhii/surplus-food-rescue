@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#07261C">
-  <meta name="description" content="Surplus Food Rescue connects donors and receivers in real time to prevent food waste.">
-  <meta property="og:title" content="Surplus Food Rescue">
-  <meta property="og:description" content="Share surplus meals and claim nearby pickups with live Donor and Receiver roles.">
+  <meta name="description" content="Save Meal connects food donors and nearby receivers in real time to cut food waste.">
+  <meta property="og:title" content="Save Meal">
+  <meta property="og:description" content="Post surplus meals, track pickups, and rescue food before it expires.">
   <meta property="og:image" content="assets/app-icon-1024.png">
-  <title>Surplus Food Rescue</title>
+  <title>Save Meal</title>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -24,7 +24,7 @@
 
     :root {
       --bg: #F6F8F7;
-      --surface: rgba(255, 255, 255, 0.90);
+      --surface: rgba(255, 255, 255, 0.92);
       --surface-solid: #FFFFFF;
       --surface-tint: #EDF5F0;
       --ink: #112119;
@@ -34,39 +34,39 @@
       --emerald-deep: #07261C;
       --emerald-bright: #10B981;
       --emerald-soft: #E3F3E9;
-      --amber: #D97706;
+      --amber: #B45309;
       --amber-bright: #F59E0B;
       --amber-soft: #FEF3D9;
       --danger: #B42318;
       --danger-soft: #FEE4E2;
       --teal: #166666;
       --teal-soft: #E2F2F2;
-      --shadow-card: 0 10px 26px -18px rgba(7, 38, 28, 0.25), 0 1px 3px rgba(17, 33, 25, 0.05);
+      --shadow-card: 0 10px 26px -18px rgba(7, 38, 28, 0.22), 0 1px 3px rgba(17, 33, 25, 0.05);
       --shadow-shell: 0 24px 60px -28px rgba(7, 38, 28, 0.24), 0 2px 10px rgba(17, 33, 25, 0.04);
       --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       --font-serif: 'Instrument Serif', Georgia, serif;
-      --radius-lg: 24px;
-      --radius-md: 18px;
-      --radius-sm: 12px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 11px;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #08120D;
-        --surface: rgba(16, 30, 23, 0.88);
+        --surface: rgba(16, 30, 23, 0.90);
         --surface-solid: #102018;
         --surface-tint: #132A1F;
         --ink: #EAF3ED;
         --muted: #98B3A3;
-        --border: rgba(186, 230, 203, 0.12);
+        --border: rgba(186, 230, 203, 0.13);
         --emerald: #22C55E;
         --emerald-deep: #E5F5EC;
-        --emerald-soft: rgba(34, 197, 94, 0.14);
+        --emerald-soft: rgba(34, 197, 94, 0.15);
         --amber: #F59E0B;
         --amber-bright: #FBBF24;
         --amber-soft: rgba(245, 158, 11, 0.16);
         --danger: #FCA5A5;
-        --danger-soft: rgba(239, 68, 68, 0.16);
+        --danger-soft: rgba(239, 68, 68, 0.17);
         --teal: #5EEAD4;
         --teal-soft: rgba(20, 184, 166, 0.14);
         --shadow-card: 0 12px 28px -18px rgba(0, 0, 0, 0.65);
@@ -80,17 +80,15 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
-      height: auto;
       overflow-x: clip;
       background: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 15px;
-      line-height: 1.5;
+      font-size: 14.5px;
+      line-height: 1.48;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Subtle editorial dot-grid canvas */
     body::before {
       content: '';
       position: fixed;
@@ -101,26 +99,13 @@
       background-size: 26px 26px;
       mask-image: radial-gradient(ellipse 90% 80% at 50% 25%, #000 12%, transparent 88%);
       -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 25%, #000 12%, transparent 88%);
-      opacity: 0.32;
+      opacity: 0.30;
     }
 
-    /* 60fps GPU-Accelerated Animations */
-    @keyframes beamSpin {
-      to { --beam-angle: 360deg; }
-    }
+    @keyframes beamSpin { to { --beam-angle: 360deg; } }
+    @keyframes flowLineGlide { 0% { transform: translateX(-120%); } 100% { transform: translateX(260%); } }
 
-    @keyframes flowLineGlide {
-      0% { transform: translateX(-120%); }
-      100% { transform: translateX(260%); }
-    }
-
-    @keyframes dotFlowPulse {
-      0% { transform: translateX(0); opacity: 0.55; }
-      50% { opacity: 0.95; }
-      100% { transform: translateX(100%); opacity: 0.55; }
-    }
-
-    /* Glow Line Flow — Horizontal Divider Beam (1.5px crisp edge) */
+    /* Glow Line Flow — Horizontal Divider Beam */
     .flow-divider {
       position: relative;
       height: 1.5px;
@@ -129,30 +114,19 @@
       overflow: hidden;
       flex: none;
     }
-
     .flow-divider::after {
       content: '';
       position: absolute;
       inset: 0;
       width: 42%;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        color-mix(in srgb, var(--emerald-bright) 82%, transparent) 38%,
-        color-mix(in srgb, var(--amber-bright) 78%, transparent) 68%,
-        transparent 100%
-      );
+      background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--emerald-bright) 82%, transparent) 38%, color-mix(in srgb, var(--amber-bright) 78%, transparent) 68%, transparent 100%);
       opacity: 0.78;
       will-change: transform;
       animation: flowLineGlide 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
+    .flow-divider.slow::after { animation-duration: 5.4s; opacity: 0.62; }
 
-    .flow-divider.slow::after {
-      animation-duration: 5.2s;
-      opacity: 0.65;
-    }
-
-    /* Glow Line Flow — Active Card Border Beam (1px–1.5px crisp masked border) */
+    /* Glow Line Flow — Active Card Border Beam */
     .beam-card {
       position: relative;
       background: var(--surface);
@@ -161,21 +135,13 @@
       box-shadow: var(--shadow-card);
       overflow: hidden;
     }
-
     .beam-card::before {
       content: '';
       position: absolute;
       inset: 0;
       border-radius: inherit;
       padding: 1.5px;
-      background: conic-gradient(
-        from var(--beam-angle),
-        transparent 0deg,
-        transparent 250deg,
-        color-mix(in srgb, var(--emerald-bright) 80%, transparent) 295deg,
-        color-mix(in srgb, var(--amber-bright) 78%, transparent) 335deg,
-        transparent 360deg
-      );
+      background: conic-gradient(from var(--beam-angle), transparent 0deg, transparent 250deg, color-mix(in srgb, var(--emerald-bright) 80%, transparent) 295deg, color-mix(in srgb, var(--amber-bright) 78%, transparent) 335deg, transparent 360deg);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
@@ -183,146 +149,118 @@
       opacity: 0.72;
       animation: beamSpin 5.5s linear infinite;
     }
-
-    .beam-card.subtle::before {
-      opacity: 0.55;
-      animation-duration: 7s;
-    }
-
+    .beam-card.subtle::before { opacity: 0.52; animation-duration: 7.2s; }
     .beam-card.amber::before {
-      background: conic-gradient(
-        from var(--beam-angle),
-        transparent 0deg,
-        transparent 255deg,
-        color-mix(in srgb, var(--amber-bright) 85%, transparent) 305deg,
-        color-mix(in srgb, var(--emerald-bright) 70%, transparent) 340deg,
-        transparent 360deg
-      );
+      background: conic-gradient(from var(--beam-angle), transparent 0deg, transparent 255deg, color-mix(in srgb, var(--amber-bright) 86%, transparent) 305deg, color-mix(in srgb, var(--emerald-bright) 70%, transparent) 340deg, transparent 360deg);
     }
 
-    /* Layout Shell */
+    /* Shell & Sticky Top Navigation */
     .app-shell {
       min-height: 100vh;
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 0 0 40px;
+      padding: 0 0 48px;
     }
-
-    .app-shell.auth-mode {
-      justify-content: center;
-      padding: 24px 16px;
-    }
+    .app-shell.auth-mode { justify-content: center; padding: 24px 16px; }
 
     .top-nav {
       position: sticky;
       top: 0;
       z-index: 40;
       width: 100%;
-      background: color-mix(in srgb, var(--surface-solid) 86%, transparent);
+      background: color-mix(in srgb, var(--surface-solid) 88%, transparent);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
     }
-
     .top-nav-inner {
       width: 100%;
-      max-width: 1040px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 12px 18px;
+      padding: 11px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
     }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; }
+    .brand img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; flex: none; border: 1px solid var(--border); }
+    .brand-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--emerald-deep); display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald-bright); display: inline-block; }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
+    .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .nav-pill {
+      position: relative;
+      min-height: 35px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font: 700 12.5px var(--font-sans);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
+    .nav-pill:hover { background: var(--surface-tint); color: var(--emerald-deep); }
+    .nav-pill.on { background: var(--emerald-soft); color: var(--emerald); border-color: color-mix(in srgb, var(--emerald) 26%, transparent); }
+    .nav-pill.admin-pill { background: var(--amber-soft); color: var(--amber); border-color: color-mix(in srgb, var(--amber) 30%, transparent); }
+    .nav-pill svg { width: 15px; height: 15px; }
 
-    .brand img {
+    .notif-dot {
+      position: relative;
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      object-fit: cover;
-      flex: none;
       border: 1px solid var(--border);
-    }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      background: var(--surface-solid);
       color: var(--emerald-deep);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      display: flex;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
     }
-
-    .live-dot {
-      width: 6px;
-      height: 6px;
+    .notif-dot svg { width: 16px; height: 16px; }
+    .notif-pip {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: var(--emerald-bright);
-      display: inline-block;
+      background: #E11D48;
+      border: 1.5px solid var(--surface-solid);
+      display: none;
     }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex: none;
-    }
+    .notif-pip.show { display: block; }
 
     .main-wrap {
       width: 100%;
-      max-width: 1040px;
-      padding: 20px 18px 28px;
+      max-width: 1200px;
+      padding: 20px 20px 32px;
       display: flex;
       flex-direction: column;
       gap: 18px;
     }
 
     /* Typography */
-    h1 {
-      margin: 0;
-      font-size: clamp(24px, 3.2vw, 32px);
-      line-height: 1.15;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--emerald-deep);
-    }
-
-    .editorial-accent {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-weight: 400;
-      font-size: 1.15em;
-      letter-spacing: 0;
-      color: var(--emerald);
-    }
-
-    h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--emerald-deep); }
-    h3 { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--emerald-deep); }
+    h1 { margin: 0; font-size: clamp(23px, 2.8vw, 31px); line-height: 1.15; font-weight: 800; letter-spacing: -0.03em; color: var(--emerald-deep); }
+    h2 { margin: 0; font-size: 17.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--emerald-deep); }
+    h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--emerald-deep); }
     p { margin: 0; }
-    .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--emerald); }
-    .muted { color: var(--muted); font-size: 13.5px; }
-    .tiny { color: var(--muted); font-size: 12px; }
+    .editorial-accent { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.15em; color: var(--emerald); }
+    .eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--emerald); }
+    .eyebrow.amber { color: var(--amber); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .tiny { color: var(--muted); font-size: 11.5px; }
+    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; }
 
-    /* Plain Card & Hero Banner */
+    /* Cards & Grids */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -330,7 +268,6 @@
       padding: 18px;
       box-shadow: var(--shadow-card);
     }
-
     .hero-strip {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -338,339 +275,184 @@
       overflow: hidden;
       box-shadow: var(--shadow-card);
     }
+    .hero-body { padding: 18px 22px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
-    .hero-body {
-      padding: 20px 22px;
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .kpi-card {
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
       display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.12s ease, border-color 0.15s ease;
     }
+    .kpi-card:hover { transform: translateY(-1px); border-color: var(--emerald); }
+    .kpi-val { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; color: var(--emerald-deep); font-variant-numeric: tabular-nums; }
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); }
 
-    /* Two-column desktop layout for Donor view */
-    .split-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
-      gap: 18px;
-      align-items: start;
-    }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 14px;
-    }
+    .split-grid { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .split-equal { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 14px; }
 
     /* Auth Card */
-    .auth-card {
-      width: 100%;
-      max-width: 420px;
-      padding: 28px 24px;
-      border-radius: var(--radius-lg);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      box-shadow: var(--shadow-shell);
-    }
-
-    .auth-head {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 10px;
-    }
-
-    .auth-logo {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      box-shadow: 0 12px 26px -14px rgba(7, 38, 28, 0.38);
-    }
+    .auth-card { width: 100%; max-width: 420px; padding: 28px 24px; border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: 15px; box-shadow: var(--shadow-shell); }
+    .auth-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 9px; }
+    .auth-logo { width: 62px; height: 62px; border-radius: 17px; border: 1px solid var(--border); box-shadow: 0 12px 26px -14px rgba(7, 38, 28, 0.36); }
 
     /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      min-height: 42px;
-      padding: 0 16px;
+      gap: 7px;
+      min-height: 40px;
+      padding: 0 15px;
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
-      font: 700 13.5px var(--font-sans);
+      font: 700 13px var(--font-sans);
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
       white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
-
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-full { width: 100%; }
-    .btn-sm { min-height: 34px; padding: 0 12px; font-size: 12.5px; border-radius: 10px; }
-
-    .btn-primary {
-      background: #15803D;
-      color: #FFFFFF;
-    }
+    .btn-sm { min-height: 32px; padding: 0 11px; font-size: 12px; border-radius: 9px; }
+    .btn-primary { background: #15803D; color: #FFFFFF; }
     .btn-primary:hover { background: #116A33; }
-
-    .btn-google {
-      background: var(--surface-solid);
-      color: var(--ink);
-      border-color: var(--border);
-      box-shadow: 0 2px 8px -4px rgba(17, 33, 25, 0.18);
-    }
+    .btn-google { background: var(--surface-solid); color: var(--ink); border-color: var(--border); }
     .btn-google:hover { border-color: var(--emerald); }
-
-    .btn-ghost {
-      background: var(--surface-solid);
-      color: var(--emerald-deep);
-      border-color: var(--border);
-    }
+    .btn-ghost { background: var(--surface-solid); color: var(--emerald-deep); border-color: var(--border); }
     .btn-ghost:hover { border-color: var(--emerald); }
-
-    .btn-danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: color-mix(in srgb, var(--danger) 28%, transparent);
-    }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 28%, transparent); }
 
     /* Forms */
     .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 12px; font-weight: 700; color: var(--emerald-deep); }
+    .field label { font-size: 11.5px; font-weight: 700; color: var(--emerald-deep); }
     input, select, textarea {
       width: 100%;
-      min-height: 42px;
-      padding: 9px 12px;
+      min-height: 40px;
+      padding: 8px 11px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface-solid);
       color: var(--ink);
-      font: 500 14px var(--font-sans);
+      font: 500 13.5px var(--font-sans);
       outline: none;
     }
-    textarea { min-height: 76px; resize: vertical; }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--emerald);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--emerald) 18%, transparent);
-    }
+    textarea { min-height: 68px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px color-mix(in srgb, var(--emerald) 18%, transparent); }
 
     .phone-row { display: flex; gap: 6px; }
-    .phone-prefix {
-      width: 60px;
-      flex: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface-tint);
-      font-weight: 700;
-      font-size: 13.5px;
-      color: var(--emerald-deep);
-    }
-
+    .phone-prefix { width: 58px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-tint); font-weight: 700; font-size: 13px; color: var(--emerald-deep); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Tabs & Filter Chips */
-    .tab-bar {
-      display: inline-flex;
-      gap: 4px;
-      padding: 4px;
-      border-radius: 13px;
-      background: var(--surface-tint);
-      border: 1px solid var(--border);
-    }
-    .tab-btn {
-      min-height: 36px;
-      padding: 0 14px;
-      border: 0;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--muted);
-      font: 700 13px var(--font-sans);
-      cursor: pointer;
-    }
-    .tab-btn.on {
-      background: var(--surface-solid);
-      color: var(--emerald-deep);
-      box-shadow: 0 1px 4px rgba(17, 33, 25, 0.08);
-    }
+    /* Chips & Segmented Tabs */
+    .tab-bar { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-tint); border: 1px solid var(--border); }
+    .tab-btn { min-height: 34px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 700 12.5px var(--font-sans); cursor: pointer; }
+    .tab-btn.on { background: var(--surface-solid); color: var(--emerald-deep); box-shadow: 0 1px 4px rgba(17, 33, 25, 0.08); }
 
-    .chip-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
+    .chip-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .chip {
-      min-height: 32px;
-      padding: 0 12px;
+      min-height: 30px;
+      padding: 0 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface-solid);
       color: var(--muted);
-      font: 700 12px var(--font-sans);
+      font: 700 11.5px var(--font-sans);
       cursor: pointer;
     }
-    .chip.on {
-      background: #15803D;
-      color: #FFFFFF;
-      border-color: #15803D;
-    }
+    .chip.on { background: #15803D; color: #FFFFFF; border-color: #15803D; }
 
-    /* Role Picker Cards (Onboarding / Profile) */
+    /* Role Picker */
     .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .role-option {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      text-align: left;
-      padding: 12px;
-      border-radius: var(--radius-sm);
-      border: 1.5px solid var(--border);
-      background: var(--surface-solid);
-      color: var(--ink);
-      cursor: pointer;
-    }
-    .role-option.on {
-      border-color: var(--emerald);
-      background: var(--emerald-soft);
-    }
-    .role-option strong { font-size: 14px; color: var(--emerald-deep); }
-    .role-option span { font-size: 11.5px; color: var(--muted); }
+    .role-option { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--surface-solid); cursor: pointer; }
+    .role-option.on { border-color: var(--emerald); background: var(--emerald-soft); }
+    .role-option strong { font-size: 13.5px; color: var(--emerald-deep); }
+    .role-option span { font-size: 11px; color: var(--muted); }
 
     /* Badges */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-    }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2.5px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
     .badge.green { background: var(--emerald-soft); color: var(--emerald); }
     .badge.amber { background: var(--amber-soft); color: var(--amber); }
     .badge.teal { background: var(--teal-soft); color: var(--teal); }
     .badge.red { background: var(--danger-soft); color: var(--danger); }
 
-    /* Listing Card Content */
-    .listing-card-inner {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .kv-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 13px;
-      padding-top: 6px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .contact-box {
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--surface-tint);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 12.5px;
-    }
-
-    /* 3. Donor -> Claimed -> Picked Up Flow Connector */
-    .flow-tracker {
-      display: grid;
-      grid-template-columns: auto 1fr auto 1fr auto;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 0 2px;
-    }
-
-    .ft-step {
+    .ref-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--muted);
-      white-space: nowrap;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-tint);
+      color: var(--emerald-deep);
+      font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace;
+      cursor: pointer;
     }
+    .ref-pill:hover { border-color: var(--emerald); }
 
-    .ft-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--border);
-      border: 1.5px solid var(--muted);
-      flex: none;
-    }
+    /* Listing Inner & Tracker */
+    .listing-card-inner { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .kv-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 12.5px; padding-top: 6px; border-top: 1px dashed var(--border); }
+    .contact-box { padding: 10px 12px; border-radius: 11px; background: var(--surface-tint); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
 
+    .flow-tracker { display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: center; gap: 6px; padding: 6px 0 2px; }
+    .ft-step { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .ft-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); border: 1.5px solid var(--muted); flex: none; }
     .ft-step.done { color: var(--emerald-deep); }
-    .ft-step.done .ft-dot {
-      background: var(--emerald-bright);
-      border-color: var(--emerald-bright);
-      box-shadow: 0 0 8px color-mix(in srgb, var(--emerald-bright) 65%, transparent);
-    }
-
+    .ft-step.done .ft-dot { background: var(--emerald-bright); border-color: var(--emerald-bright); box-shadow: 0 0 8px color-mix(in srgb, var(--emerald-bright) 65%, transparent); }
     .ft-step.active { color: var(--amber); }
-    .ft-step.active .ft-dot {
-      background: var(--amber-bright);
-      border-color: var(--amber-bright);
-      box-shadow: 0 0 8px color-mix(in srgb, var(--amber-bright) 70%, transparent);
-    }
+    .ft-step.active .ft-dot { background: var(--amber-bright); border-color: var(--amber-bright); box-shadow: 0 0 8px color-mix(in srgb, var(--amber-bright) 70%, transparent); }
+    .ft-rail { position: relative; height: 2px; border-radius: 99px; background: var(--border); overflow: hidden; }
+    .ft-rail.done { background: linear-gradient(90deg, var(--emerald-bright), var(--emerald)); }
+    .ft-rail.flowing::after { content: ''; position: absolute; inset: 0; width: 48%; background: linear-gradient(90deg, transparent, var(--amber-bright), var(--emerald-bright), transparent); animation: flowLineGlide 2.2s linear infinite; }
+    .ft-rail.pending::after { content: ''; position: absolute; inset: 0; width: 36%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--emerald-bright) 55%, transparent), transparent); opacity: 0.6; animation: flowLineGlide 3.4s linear infinite; }
 
-    .ft-rail {
-      position: relative;
-      height: 2px;
-      border-radius: 99px;
-      background: var(--border);
-      overflow: hidden;
-    }
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-card); }
+    table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: var(--surface-tint); color: var(--emerald-deep); font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover { background: color-mix(in srgb, var(--emerald-soft) 45%, transparent); }
 
-    .ft-rail.done {
-      background: linear-gradient(90deg, var(--emerald-bright), var(--emerald));
-    }
-
-    .ft-rail.flowing::after {
-      content: '';
-      position: absolute;
+    /* Detail Drawer */
+    .drawer-backdrop {
+      position: fixed;
       inset: 0;
-      width: 48%;
-      background: linear-gradient(90deg, transparent, var(--amber-bright), var(--emerald-bright), transparent);
-      animation: flowLineGlide 2.2s linear infinite;
+      z-index: 220;
+      background: rgba(7, 24, 16, 0.48);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .drawer-panel {
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border-left: 1px solid var(--border);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: -18px 0 44px -20px rgba(0, 0, 0, 0.4);
     }
 
-    .ft-rail.pending::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      width: 36%;
-      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--emerald-bright) 55%, transparent), transparent);
-      opacity: 0.6;
-      animation: flowLineGlide 3.4s linear infinite;
-    }
-
-    /* Row helpers */
-    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .hidden { display: none !important; }
-
-    /* Modal & Toast */
+    /* Modals & Undo Toast */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 200;
+      z-index: 240;
       background: rgba(7, 24, 16, 0.56);
       backdrop-filter: blur(8px);
       display: flex;
@@ -678,24 +460,13 @@
       justify-content: center;
       padding: 16px;
     }
-
-    .modal-box {
-      width: 100%;
-      max-width: 440px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 24px;
-      border-radius: var(--radius-lg);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    .modal-box { width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 24px; border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: 13px; }
 
     #toast {
       position: fixed;
-      top: 16px;
+      bottom: 20px;
       left: 50%;
-      transform: translateX(-50%) translateY(-18px);
+      transform: translateX(-50%) translateY(20px);
       z-index: 400;
       padding: 10px 16px;
       border-radius: 999px;
@@ -703,38 +474,45 @@
       color: #FFFFFF;
       font-size: 13px;
       font-weight: 700;
-      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.5);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      max-width: calc(100% - 28px);
-      text-align: center;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: calc(100% - 24px);
     }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
     #toast.err { background: #B42318; }
-
-    /* Responsive Mobile */
-    @media (max-width: 820px) {
-      .split-grid { grid-template-columns: 1fr; }
+    #toast .undo-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.16);
+      color: #FDE68A;
+      font: 800 12px var(--font-sans);
+      cursor: pointer;
     }
 
-    @media (max-width: 520px) {
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .row-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 920px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .split-grid, .split-equal { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
       .top-nav-inner { padding: 10px 12px; }
-      .main-wrap { padding: 14px 12px 28px; }
-      .hero-body { padding: 16px; }
+      .main-wrap { padding: 14px 12px 32px; }
+      .hero-body { padding: 15px; }
       .grid-2, .role-grid { grid-template-columns: 1fr; }
-      .auth-card { padding: 24px 18px; }
-      .nav-label-hide-sm { display: none; }
+      .auth-card { padding: 22px 18px; }
+      .hide-sm { display: none !important; }
     }
-
-    /* Accessibility: Pause all motion when requested */
     @media (prefers-reduced-motion: reduce) {
-      .flow-divider::after,
-      .beam-card::before,
-      .ft-rail.flowing::after,
-      .ft-rail.pending::after {
-        animation: none !important;
-      }
+      .flow-divider::after, .beam-card::before, .ft-rail.flowing::after, .ft-rail.pending::after { animation: none !important; }
       .beam-card::before { opacity: 0.4; }
     }
   </style>
@@ -742,6 +520,7 @@
 <body>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+  <div id="drawer-root" class="drawer-backdrop hidden" role="dialog" aria-modal="true"></div>
   <div id="app" class="app-shell auth-mode"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -754,149 +533,209 @@
       const SUPABASE_ANON_KEY = 'sb_publishable_R5LH32ki8Wz5jLB1AGIAQg_Dn7vHaV1';
 
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true,
-          storage: window.localStorage
-        }
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage }
       });
+
+      const CATEGORIES = ['Meals', 'Bakery', 'Snacks', 'Beverages', 'Fruits & Produce', 'Other'];
+      const LOCATIONS = ['Hostel Block A', 'Campus Canteen', 'City Bakery', 'Main Gate', 'Other'];
 
       const state = {
         user: null,
         profile: null,
         isAdmin: false,
-        allProfiles: [],
-        view: 'main', // 'main' | 'profile' | 'admin'
-        receiverTab: 'browse', // 'browse' | 'pickups'
-        dietFilter: 'all', // 'all' | 'veg' | 'non_veg' | 'vegan'
         listings: [],
-        profileMap: {}, // matched donor/receiver profiles by id
-        authMode: 'google', // 'google' | 'signin' | 'signup'
+        activityLog: [],
+        allProfiles: [],
+        adminsList: [],
+        profileMap: {},
+        pendingUndoHiddenIds: new Set(),
+        pendingUndoTimers: {},
+        lastPostedRef: null,
+        unreadNotifs: 0,
+        lastSeenActivityAt: localStorage.getItem('sm_last_seen_activity') || '',
+        authMode: 'signin',
         authExpanded: false,
+        loading: true,
         realtimeChannel: null,
-        loading: true
+        filters: {
+          browseDiet: 'all',
+          browseCategory: 'all',
+          browseQ: '',
+          adminStatus: 'all',
+          adminDiet: 'all',
+          adminQ: '',
+          activityQ: '',
+          usersRole: 'all',
+          usersQ: ''
+        },
+        donorDraft: {
+          title: '',
+          category: 'Meals',
+          categoryOther: '',
+          diet_type: 'veg',
+          servings: '15',
+          locationChip: 'Hostel Block A',
+          locationOther: '',
+          drop_off_note: '',
+          notes: ''
+        },
+        drawerListingId: null
       };
 
-      // Helpers
-      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      })[c]);
+      // SVG Icons (crisp, zero emojis)
+      const ICON = {
+        copy: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+        bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+        shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg>`
+      };
 
-      function showToast(msg, isErr = false) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.toggle('err', Boolean(isErr));
-        el.classList.add('show');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
-      }
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
       function normalizePhone(raw) {
-        const digits = String(raw || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
-        return digits;
+        return String(raw || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').slice(0, 10);
       }
-
       function fmtPhone(p) {
         const d = normalizePhone(p);
         return d.length === 10 ? `+91 ${d.slice(0, 5)} ${d.slice(5)}` : (p || 'Not provided');
       }
-
+      function format55Input(el) {
+        const d = normalizePhone(el.value);
+        el.value = d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d;
+      }
       function fmtCountdown(iso) {
         const diff = new Date(iso).getTime() - Date.now();
         if (Number.isNaN(diff)) return '';
         if (diff <= 0) return 'Expired';
-        const mins = Math.floor(diff / 60000);
-        if (mins < 60) return `${mins}m left`;
-        const hrs = Math.floor(mins / 60);
-        const rem = mins % 60;
-        return rem ? `${hrs}h ${rem}m left` : `${hrs}h left`;
+        const m = Math.floor(diff / 60000);
+        if (m < 60) return `${m}m left`;
+        const h = Math.floor(m / 60);
+        return m % 60 ? `${h}h ${m % 60}m left` : `${h}h left`;
       }
-
       function fmtDateTime(iso) {
+        if (!iso) return '—';
         const d = new Date(iso);
-        if (Number.isNaN(d.getTime())) return '';
+        if (Number.isNaN(d.getTime())) return '—';
         return d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
       }
-
       function defaultExpiryInputValue() {
         const d = new Date(Date.now() + 2 * 3600000);
         const pad = (n) => String(n).padStart(2, '0');
         return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
       }
+      const isExpired = (l) => new Date(l.expires_at).getTime() <= Date.now();
+      const dietLabel = (t) => t === 'non_veg' ? 'Non-Veg' : t === 'vegan' ? 'Vegan' : 'Veg';
 
-      function dietLabel(t) {
-        if (t === 'non_veg') return 'Non-Veg';
-        if (t === 'vegan') return 'Vegan';
-        return 'Veg';
-      }
-
-      function statusBadge(st) {
+      function statusBadge(st, expired = false) {
+        if (st === 'available' && expired) return `<span class="badge red">Expired</span>`;
         if (st === 'available') return `<span class="badge green">Available</span>`;
         if (st === 'claimed') return `<span class="badge amber">Claimed</span>`;
         if (st === 'picked_up') return `<span class="badge teal">Picked Up</span>`;
         return `<span class="badge red">Cancelled</span>`;
       }
 
-      function renderFlowTracker(status) {
-        if (status === 'cancelled') {
-          return `<div class="tiny" style="color:var(--danger);font-weight:700;">Listing cancelled by donor</div>`;
+      function actionBadge(act) {
+        const map = {
+          posted: 'green', claimed: 'amber', unclaimed: 'teal',
+          picked_up: 'teal', handover_confirmed: 'teal',
+          cancelled: 'red', soft_deleted: 'red', restored: 'green', permanently_deleted: 'red'
+        };
+        return `<span class="badge ${map[act] || 'teal'}">${esc(String(act).replace(/_/g, ' '))}</span>`;
+      }
+
+      function refPill(code) {
+        if (!code) return '';
+        return `<button type="button" class="ref-pill" data-copy-ref="${esc(code)}" title="Copy reference ID">${esc(code)} ${ICON.copy}</button>`;
+      }
+
+      function showToast(msg, opts = {}) {
+        const el = document.getElementById('toast');
+        const isErr = typeof opts === 'boolean' ? opts : Boolean(opts.err);
+        const ms = opts.duration || (opts.undoFn ? 8000 : 3200);
+        el.className = isErr ? 'err' : '';
+        el.innerHTML = `<span>${esc(msg)}</span>${opts.undoFn ? `<button type="button" class="undo-btn" id="toast-undo-btn">Undo</button>` : ''}`;
+        el.classList.add('show');
+        if (opts.undoFn) {
+          document.getElementById('toast-undo-btn').onclick = () => {
+            clearTimeout(showToast._t);
+            el.classList.remove('show');
+            opts.undoFn();
+          };
         }
-        const s1Done = true;
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), ms);
+      }
+
+      function renderFlowTracker(status) {
+        if (status === 'cancelled') return `<div class="tiny" style="color:var(--danger);font-weight:700;">Cancelled</div>`;
         const s2Done = status === 'claimed' || status === 'picked_up';
         const s3Done = status === 'picked_up';
-        const rail1Class = status === 'available' ? 'flowing' : 'done';
-        const rail2Class = status === 'claimed' ? 'flowing' : (status === 'picked_up' ? 'done' : 'pending');
+        const r1 = status === 'available' ? 'flowing' : 'done';
+        const r2 = status === 'claimed' ? 'flowing' : (status === 'picked_up' ? 'done' : 'pending');
         return `
           <div class="flow-tracker" aria-label="Status progress">
-            <span class="ft-step ${s1Done ? 'done' : ''}"><span class="ft-dot"></span>Available</span>
-            <span class="ft-rail ${rail1Class}"></span>
+            <span class="ft-step done"><span class="ft-dot"></span>Available</span>
+            <span class="ft-rail ${r1}"></span>
             <span class="ft-step ${status === 'claimed' ? 'active' : (s2Done ? 'done' : '')}"><span class="ft-dot"></span>Claimed</span>
-            <span class="ft-rail ${rail2Class}"></span>
+            <span class="ft-rail ${r2}"></span>
             <span class="ft-step ${s3Done ? 'done' : ''}"><span class="ft-dot"></span>Picked Up</span>
           </div>
         `;
       }
 
-      // Data loading
-      async function loadProfileAndData() {
-        if (!state.user) { state.profile = null; state.isAdmin = false; state.allProfiles = []; state.listings = []; return; }
+      // Hash Router
+      function currentRoute() {
+        const h = location.hash || '';
+        if (!state.user) return '#/login';
+        if (h.startsWith('#/admin/')) {
+          if (!state.isAdmin) { location.hash = '#/browse'; return '#/browse'; }
+          return h;
+        }
+        if (['#/browse', '#/donor', '#/pickups', '#/profile'].includes(h)) return h;
+        if (state.profile?.role === 'donor') return '#/donor';
+        return '#/browse';
+      }
+
+      // Data Loading
+      async function loadAllData() {
+        if (!state.user) {
+          state.profile = null; state.isAdmin = false; state.listings = [];
+          state.activityLog = []; state.allProfiles = []; state.adminsList = [];
+          return;
+        }
 
         const [{ data: prof, error: pErr }, { data: adminRow }] = await Promise.all([
           sb.from('sfr_profiles').select('*').eq('id', state.user.id).maybeSingle(),
           sb.from('sfr_admins').select('email').maybeSingle()
         ]);
-
-        if (pErr) {
-          showToast(pErr.message, true);
-          return;
-        }
+        if (pErr) { showToast(pErr.message, true); return; }
         state.profile = prof;
         state.isAdmin = Boolean(adminRow && adminRow.email);
 
-        if (!prof && !state.isAdmin) {
-          state.listings = [];
-          return;
-        }
+        if (!prof && !state.isAdmin) { state.listings = []; state.activityLog = []; return; }
 
-        const { data: rows, error: lErr } = await sb
-          .from('sfr_listings')
-          .select('*')
-          .order('created_at', { ascending: false });
+        const [listingsRes, actRes] = await Promise.all([
+          sb.from('sfr_listings').select('*').order('created_at', { ascending: false }),
+          sb.from('sfr_activity_log').select('*').order('created_at', { ascending: false }).limit(200)
+        ]);
+        if (listingsRes.error) showToast(listingsRes.error.message, true);
+        state.listings = listingsRes.data || [];
+        state.activityLog = actRes.data || [];
 
-        if (lErr) {
-          showToast(lErr.message, true);
-          return;
-        }
-        state.listings = rows || [];
+        // Compute unread notifications (actions by others since last seen)
+        const unseen = state.activityLog.filter((a) =>
+          a.actor_id !== state.user.id &&
+          (!state.lastSeenActivityAt || new Date(a.created_at) > new Date(state.lastSeenActivityAt))
+        );
+        state.unreadNotifs = unseen.length;
 
         state.profileMap = prof ? { [state.user.id]: prof } : {};
         if (state.isAdmin) {
-          const { data: everyone } = await sb
-            .from('sfr_profiles')
-            .select('id, full_name, phone, org_name, role, created_at')
-            .order('created_at', { ascending: false });
-          state.allProfiles = everyone || [];
+          const [profRes, admRes] = await Promise.all([
+            sb.from('sfr_profiles').select('*').order('created_at', { ascending: false }),
+            sb.from('sfr_admins').select('*').order('added_at', { ascending: true })
+          ]);
+          state.allProfiles = profRes.data || [];
+          state.adminsList = admRes.data || [];
           state.allProfiles.forEach((m) => { state.profileMap[m.id] = m; });
         } else {
           state.allProfiles = [];
@@ -908,211 +747,272 @@
             }
           });
           if (ids.size > 0) {
-            const { data: matched } = await sb
-              .from('sfr_profiles')
-              .select('id, full_name, phone, org_name, role')
-              .in('id', [...ids]);
+            const { data: matched } = await sb.from('sfr_profiles').select('id, full_name, phone, org_name, role').in('id', [...ids]);
             (matched || []).forEach((m) => { state.profileMap[m.id] = m; });
           }
         }
       }
 
       function subscribeRealtime() {
-        if (state.realtimeChannel) {
-          sb.removeChannel(state.realtimeChannel);
-          state.realtimeChannel = null;
-        }
+        if (state.realtimeChannel) { sb.removeChannel(state.realtimeChannel); state.realtimeChannel = null; }
         if (!state.user) return;
         state.realtimeChannel = sb
-          .channel('sfr-listings-live')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'sfr_listings' }, async () => {
-            await loadProfileAndData();
-            render();
-          })
+          .channel('save-meal-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'sfr_listings' }, async () => { await loadAllData(); render(); })
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sfr_activity_log' }, async () => { await loadAllData(); render(); })
           .subscribe();
       }
 
-      // Onboarding Modal (First Sign-In when no sfr_profiles row exists)
-      function renderOnboardingModal() {
-        const modal = document.getElementById('modal-root');
-        if (!state.user || state.profile) {
-          modal.classList.add('hidden');
-          modal.innerHTML = '';
+      // Soft-Delete with 8s Undo (Admin: instant soft-delete + Undo calls sfr_restore_listing; Donor: 8s delayed commit)
+      function triggerSoftDelete(listing) {
+        if (state.isAdmin) {
+          sb.rpc('sfr_soft_delete_listing', { p_listing_id: listing.id }).then(async ({ error }) => {
+            if (error) return showToast(error.message, true);
+            await loadAllData();
+            closeDrawer();
+            render();
+            showToast(`${listing.ref_code} moved to Trash`, {
+              duration: 8000,
+              undoFn: async () => {
+                const { error: rErr } = await sb.rpc('sfr_restore_listing', { p_listing_id: listing.id });
+                if (rErr) return showToast(rErr.message, true);
+                await loadAllData(); render(); showToast(`${listing.ref_code} restored.`);
+              }
+            });
+          });
           return;
         }
+        // Donor flow: hide immediately, commit soft-delete after 8s unless undone
+        state.pendingUndoHiddenIds.add(listing.id);
+        render();
+        state.pendingUndoTimers[listing.id] = setTimeout(async () => {
+          delete state.pendingUndoTimers[listing.id];
+          const { error } = await sb.rpc('sfr_soft_delete_listing', { p_listing_id: listing.id });
+          state.pendingUndoHiddenIds.delete(listing.id);
+          if (error) showToast(error.message, true);
+          await loadAllData(); render();
+        }, 8000);
+        showToast(`${listing.ref_code} removed`, {
+          duration: 8000,
+          undoFn: () => {
+            clearTimeout(state.pendingUndoTimers[listing.id]);
+            delete state.pendingUndoTimers[listing.id];
+            state.pendingUndoHiddenIds.delete(listing.id);
+            render();
+            showToast(`${listing.ref_code} kept.`);
+          }
+        });
+      }
 
-        const suggestedName = state.user.user_metadata?.full_name || state.user.email?.split('@')[0] || '';
-        let selectedRole = 'receiver';
+      // Notifications Modal
+      function openNotifsModal() {
+        const latest = state.activityLog[0]?.created_at || new Date().toISOString();
+        state.lastSeenActivityAt = latest;
+        localStorage.setItem('sm_last_seen_activity', latest);
+        state.unreadNotifs = 0;
+        document.querySelector('.notif-pip')?.classList.remove('show');
 
+        const modal = document.getElementById('modal-root');
         modal.classList.remove('hidden');
         modal.innerHTML = `
-          <form id="onboarding-form" class="modal-box beam-card">
-            <div>
-              <div class="eyebrow">First-Time Setup</div>
-              <h2 style="margin-top:4px;">Complete your profile</h2>
-              <p class="muted" style="margin-top:4px;">Choose how you want to use Surplus Food Rescue. You can switch roles anytime in Profile.</p>
+          <div class="modal-box beam-card">
+            <div class="row-between">
+              <div><div class="eyebrow">Activity</div><h2>Notifications</h2></div>
+              <button class="btn btn-ghost btn-sm" id="modal-close">Close</button>
             </div>
             <div class="flow-divider"></div>
-
-            <div class="field">
-              <label>Select your role</label>
-              <div class="role-grid">
-                <button type="button" class="role-option on" data-role="receiver">
-                  <strong>Receiver</strong>
-                  <span>Browse available food and claim pickups</span>
-                </button>
-                <button type="button" class="role-option" data-role="donor">
-                  <strong>Donor</strong>
-                  <span>Post surplus meals and track pickups</span>
-                </button>
+            ${state.activityLog.slice(0, 12).map((a) => `
+              <div class="contact-box">
+                <div class="row-between">${actionBadge(a.action)}<span class="tiny">${esc(fmtDateTime(a.created_at))}</span></div>
+                <strong style="font-size:12.5px;">${esc(a.ref_code || '')} · ${esc(a.details || '')}</strong>
+                <span class="tiny">By ${esc(a.actor_name || 'User')} (${esc(a.actor_role || 'user')})</span>
               </div>
-            </div>
+            `).join('') || `<p class="muted">No activity updates yet.</p>`}
+          </div>
+        `;
+        document.getElementById('modal-close').onclick = closeModal;
+      }
 
-            <div class="field">
-              <label for="ob-name">Full Name</label>
-              <input id="ob-name" value="${esc(suggestedName)}" placeholder="Your full name" required minlength="2">
-            </div>
+      function closeModal() {
+        const m = document.getElementById('modal-root');
+        m.classList.add('hidden'); m.innerHTML = '';
+      }
 
-            <div class="field">
-              <label for="ob-phone">Phone Number (10 digits)</label>
-              <div class="phone-row">
-                <div class="phone-prefix">+91</div>
-                <input id="ob-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="9876543210" required pattern="\\d{10}">
+      function openConfirmModal(title, body, confirmLabel, onConfirm) {
+        const m = document.getElementById('modal-root');
+        m.classList.remove('hidden');
+        m.innerHTML = `
+          <div class="modal-box beam-card amber">
+            <h2>${esc(title)}</h2>
+            <p class="muted">${esc(body)}</p>
+            <div class="row-actions" style="justify-content:flex-end;">
+              <button class="btn btn-ghost btn-sm" id="cm-cancel">Cancel</button>
+              <button class="btn btn-danger btn-sm" id="cm-ok">${esc(confirmLabel)}</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('cm-cancel').onclick = closeModal;
+        document.getElementById('cm-ok').onclick = async () => { closeModal(); await onConfirm(); };
+      }
+
+      function closeDrawer() {
+        state.drawerListingId = null;
+        const d = document.getElementById('drawer-root');
+        d.classList.add('hidden'); d.innerHTML = '';
+      }
+
+      function openDetailDrawer(id) {
+        const l = state.listings.find((x) => x.id === id);
+        if (!l) return;
+        state.drawerListingId = id;
+        const donor = state.profileMap[l.donor_id];
+        const receiver = l.claimed_by ? state.profileMap[l.claimed_by] : null;
+        const d = document.getElementById('drawer-root');
+        d.classList.remove('hidden');
+        d.innerHTML = `
+          <div class="drawer-panel">
+            <div class="row-between">
+              <div class="row-actions">${refPill(l.ref_code)} ${statusBadge(l.status, isExpired(l))}</div>
+              <button class="btn btn-ghost btn-sm" id="drawer-close">Close</button>
+            </div>
+            <div class="flow-divider"></div>
+            <div>
+              <h2>${esc(l.title)}</h2>
+              <p class="tiny" style="margin-top:4px;">${esc(l.category)} · ${esc(dietLabel(l.diet_type))} · ${l.servings} serving(s)</p>
+            </div>
+            ${renderFlowTracker(l.status)}
+            <div class="card" style="padding:14px;">
+              <div class="kv-row" style="border:0;padding-top:0;"><span class="tiny">Pickup location</span><strong style="text-align:right;">${esc(l.pickup_location)}</strong></div>
+              ${l.drop_off_note ? `<div class="kv-row"><span class="tiny">Handover cue</span><strong style="text-align:right;">${esc(l.drop_off_note)}</strong></div>` : ''}
+              ${l.notes ? `<div class="kv-row"><span class="tiny">Notes</span><span style="text-align:right;max-width:65%;">${esc(l.notes)}</span></div>` : ''}
+              <div class="kv-row"><span class="tiny">Posted</span><span>${esc(fmtDateTime(l.created_at))}</span></div>
+              <div class="kv-row"><span class="tiny">Expires</span><span>${esc(fmtDateTime(l.expires_at))}</span></div>
+              ${l.claimed_at ? `<div class="kv-row"><span class="tiny">Claimed</span><span>${esc(fmtDateTime(l.claimed_at))}</span></div>` : ''}
+              ${l.picked_up_at ? `<div class="kv-row"><span class="tiny">Picked Up</span><span>${esc(fmtDateTime(l.picked_up_at))}</span></div>` : ''}
+            </div>
+            <div class="contact-box">
+              <strong>Donor</strong>
+              <span>${esc(donor ? `${donor.full_name} · ${donor.org_name || 'Donor'}` : l.donor_id)}</span>
+              <span class="tiny">${esc(donor ? fmtPhone(donor.phone) : 'No phone')}</span>
+            </div>
+            ${receiver ? `
+              <div class="contact-box">
+                <strong>Claimed Receiver</strong>
+                <span>${esc(`${receiver.full_name} · ${receiver.org_name || 'Receiver'}`)}</span>
+                <span class="tiny">${esc(fmtPhone(receiver.phone))}</span>
               </div>
+            ` : ''}
+            <div class="row-actions" style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);">
+              ${l.status !== 'picked_up' && !l.deleted_at ? `<button class="btn btn-primary btn-sm" data-adm-act="picked_up" data-id="${esc(l.id)}">Confirm Handover</button>` : ''}
+              ${l.status === 'claimed' && !l.deleted_at ? `<button class="btn btn-ghost btn-sm" data-adm-act="unclaim" data-id="${esc(l.id)}">Release Claim</button>` : ''}
+              ${['available','claimed'].includes(l.status) && !l.deleted_at ? `<button class="btn btn-ghost btn-sm" data-adm-act="cancelled" data-id="${esc(l.id)}">Cancel</button>` : ''}
+              ${!l.deleted_at ? `<button class="btn btn-danger btn-sm" data-adm-softdel="${esc(l.id)}">Soft-Delete</button>` : `<button class="btn btn-primary btn-sm" data-adm-restore="${esc(l.id)}">Restore</button>`}
             </div>
+          </div>
+        `;
+        document.getElementById('drawer-close').onclick = closeDrawer;
+        d.onclick = (e) => { if (e.target === d) closeDrawer(); };
+        bindCopyRefs(d);
+        bindAdminListingButtons(d);
+      }
 
-            <div class="field">
-              <label for="ob-org">Organization / Hostel / NGO Name</label>
-              <input id="ob-org" placeholder="e.g. Hostel Block A, City Bakery, Helping Hands NGO" required>
+      document.getElementById('modal-root').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-root' && state.profile) closeModal();
+      });
+
+      // Onboarding Modal
+      function renderOnboardingIfNeeded() {
+        const m = document.getElementById('modal-root');
+        if (!state.user || state.profile) return;
+        const suggested = state.user.user_metadata?.full_name || state.user.email?.split('@')[0] || '';
+        let role = 'receiver';
+        m.classList.remove('hidden');
+        m.innerHTML = `
+          <form id="ob-form" class="modal-box beam-card">
+            <div><div class="eyebrow">Welcome to Save Meal</div><h2>Complete your profile</h2><p class="muted" style="margin-top:4px;">Pick your starting role. You can switch anytime in Profile.</p></div>
+            <div class="flow-divider"></div>
+            <div class="role-grid">
+              <button type="button" class="role-option on" data-ob-role="receiver"><strong>Receiver</strong><span>Browse and claim pickups</span></button>
+              <button type="button" class="role-option" data-ob-role="donor"><strong>Donor</strong><span>Post surplus meals</span></button>
             </div>
-
-            <button class="btn btn-primary btn-full" type="submit">Save profile & continue</button>
-            <button class="btn btn-ghost btn-sm btn-full" type="button" id="ob-signout">Sign out</button>
+            <div class="field"><label for="ob-name">Full Name</label><input id="ob-name" autocomplete="name" value="${esc(suggested)}" required minlength="2"></div>
+            <div class="field"><label for="ob-phone">Mobile Number (10 digits)</label><div class="phone-row"><div class="phone-prefix">+91</div><input id="ob-phone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="98765 43210" maxlength="11" required></div></div>
+            <div class="field"><label for="ob-org">Organization / Hostel / NGO</label><input id="ob-org" autocomplete="organization" placeholder="e.g. Hostel Block A" required></div>
+            <button class="btn btn-primary btn-full" type="submit">Save & Continue</button>
+            <button class="btn btn-ghost btn-sm btn-full" type="button" id="ob-out">Sign Out</button>
           </form>
         `;
-
-        modal.querySelectorAll('[data-role]').forEach((b) => {
-          b.onclick = () => {
-            selectedRole = b.dataset.role;
-            modal.querySelectorAll('[data-role]').forEach((x) => x.classList.toggle('on', x === b));
-          };
+        const phoneEl = document.getElementById('ob-phone');
+        phoneEl.addEventListener('input', () => format55Input(phoneEl));
+        m.querySelectorAll('[data-ob-role]').forEach((b) => {
+          b.onclick = () => { role = b.dataset.obRole; m.querySelectorAll('[data-ob-role]').forEach((x) => x.classList.toggle('on', x === b)); };
         });
-
-        document.getElementById('ob-signout').onclick = async () => {
-          await sb.auth.signOut();
-        };
-
-        document.getElementById('onboarding-form').onsubmit = async (e) => {
+        document.getElementById('ob-out').onclick = () => sb.auth.signOut();
+        document.getElementById('ob-form').onsubmit = async (e) => {
           e.preventDefault();
-          const fullName = document.getElementById('ob-name').value.trim();
-          const phoneDigits = normalizePhone(document.getElementById('ob-phone').value);
-          const orgName = document.getElementById('ob-org').value.trim();
-          if (phoneDigits.length !== 10) return showToast('Enter a valid 10-digit Indian phone number.', true);
-
+          const digits = normalizePhone(phoneEl.value);
+          if (digits.length !== 10) return showToast('Enter a valid 10-digit +91 mobile number.', true);
           const { error } = await sb.from('sfr_profiles').insert({
-            id: state.user.id,
-            role: selectedRole,
-            full_name: fullName,
-            phone: `+91${phoneDigits}`,
-            org_name: orgName
+            id: state.user.id, role,
+            full_name: document.getElementById('ob-name').value.trim(),
+            phone: `+91${digits}`,
+            org_name: document.getElementById('ob-org').value.trim()
           });
-
           if (error) return showToast(error.message, true);
-          await loadProfileAndData();
+          closeModal();
+          await loadAllData();
+          location.hash = role === 'donor' ? '#/donor' : '#/browse';
           render();
-          showToast('Profile saved.');
+          showToast('Welcome to Save Meal.');
         };
       }
 
-      // Render Auth Screen (Zero Demo Fallback)
+      // Auth Screen
       function renderAuth() {
         const app = document.getElementById('app');
         app.className = 'app-shell auth-mode';
-        document.getElementById('modal-root').classList.add('hidden');
-
         app.innerHTML = `
           <main class="auth-card beam-card">
             <div class="auth-head">
-              <img class="auth-logo" src="assets/icon-192.png" alt="Surplus Food Rescue">
-              <div class="eyebrow">Live Supabase Network</div>
-              <h1>Share Surplus. <span class="editorial-accent">Zero Waste.</span></h1>
-              <p class="muted">Connect hostels, kitchens, and bakeries directly with nearby receivers and NGOs.</p>
+              <img class="auth-logo" src="assets/icon-192.png" alt="Save Meal">
+              <div class="eyebrow">Save Meal Network</div>
+              <h1>Save Meal. <span class="editorial-accent">Zero Waste.</span></h1>
+              <p class="muted">Connect campus kitchens, bakeries, and donors with receivers in real time.</p>
             </div>
-
             <div class="flow-divider"></div>
-
             <button id="btn-google" class="btn btn-google btn-full" type="button">
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.5a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/>
-                <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1A12 12 0 0 0 12 24Z"/>
-                <path fill="#FBBC05" d="M5.2 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.2a12 12 0 0 0 0 10.8l4-3.1Z"/>
-                <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A11.9 11.9 0 0 0 12 0 12 12 0 0 0 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9Z"/>
-              </svg>
+              <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.5a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.2 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.2a12 12 0 0 0 0 10.8l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A11.9 11.9 0 0 0 12 0 12 12 0 0 0 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9Z"/></svg>
               Continue with Google
             </button>
-
-            <button id="btn-toggle-email" class="btn btn-ghost btn-full btn-sm" type="button">
-              ${state.authExpanded ? 'Hide Email Sign-In' : 'Use Email & Password'}
-            </button>
-
-            <div class="${state.authExpanded ? '' : 'hidden'}" style="display:flex;flex-direction:column;gap:12px;">
+            <button id="btn-toggle-email" class="btn btn-ghost btn-full btn-sm" type="button">${state.authExpanded ? 'Hide Email Sign-In' : 'Use Email & Password'}</button>
+            <div class="${state.authExpanded ? '' : 'hidden'}" style="display:flex;flex-direction:column;gap:11px;">
               <div class="tab-bar" style="width:100%;">
                 <button type="button" class="tab-btn ${state.authMode !== 'signup' ? 'on' : ''}" style="flex:1;" data-amode="signin">Sign In</button>
                 <button type="button" class="tab-btn ${state.authMode === 'signup' ? 'on' : ''}" style="flex:1;" data-amode="signup">Create Account</button>
               </div>
               <form id="email-form" style="display:flex;flex-direction:column;gap:10px;">
-                <div class="field">
-                  <label for="auth-email">Email</label>
-                  <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
-                </div>
-                <div class="field">
-                  <label for="auth-password">Password</label>
-                  <input id="auth-password" type="password" autocomplete="${state.authMode === 'signup' ? 'new-password' : 'current-password'}" placeholder="At least 6 characters" minlength="6" required>
-                </div>
-                <button class="btn btn-primary btn-full" type="submit">
-                  ${state.authMode === 'signup' ? 'Create Account' : 'Sign In'}
-                </button>
+                <div class="field"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+                <div class="field"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="${state.authMode === 'signup' ? 'new-password' : 'current-password'}" placeholder="At least 6 characters" minlength="6" required></div>
+                <button class="btn btn-primary btn-full" type="submit">${state.authMode === 'signup' ? 'Create Account' : 'Sign In'}</button>
                 ${state.authMode !== 'signup' ? `<button class="btn btn-ghost btn-sm btn-full" type="button" id="btn-forgot-pw">Forgot password?</button>` : ''}
               </form>
             </div>
-
-            <div class="row-between tiny" style="padding-top:2px;">
-              <span>Role-protected with Postgres RLS</span>
-              <span>No demo mode</span>
-            </div>
+            <div class="row-between tiny"><span>Protected by Postgres RLS</span><span>Live Supabase DB</span></div>
           </main>
         `;
-
         document.getElementById('btn-google').onclick = async () => {
-          const { error } = await sb.auth.signInWithOAuth({
-            provider: 'google',
-            options: { redirectTo: window.location.origin }
-          });
+          const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
           if (error) showToast(error.message, true);
         };
-
-        document.getElementById('btn-toggle-email').onclick = () => {
-          state.authExpanded = !state.authExpanded;
-          renderAuth();
-        };
-
-        document.querySelectorAll('[data-amode]').forEach((b) => {
-          b.onclick = () => { state.authMode = b.dataset.amode; renderAuth(); };
-        });
-
+        document.getElementById('btn-toggle-email').onclick = () => { state.authExpanded = !state.authExpanded; renderAuth(); };
+        document.querySelectorAll('[data-amode]').forEach((b) => { b.onclick = () => { state.authMode = b.dataset.amode; renderAuth(); }; });
         document.getElementById('btn-forgot-pw')?.addEventListener('click', async () => {
           const email = document.getElementById('auth-email').value.trim();
-          if (!email || !email.includes('@')) {
-            document.getElementById('auth-email').focus();
-            return showToast('Enter your email address first, then click Forgot password.', true);
-          }
-          const { error } = await sb.auth.resetPasswordForEmail(email, {
-            redirectTo: window.location.origin
-          });
+          if (!email || !email.includes('@')) return showToast('Enter your email address first.', true);
+          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
           if (error) return showToast(error.message, true);
-          showToast('Password reset link sent. Check your inbox.');
+          showToast('Password reset link sent.');
         });
-
         document.getElementById('email-form').onsubmit = async (e) => {
           e.preventDefault();
           const email = document.getElementById('auth-email').value.trim();
@@ -1122,704 +1022,746 @@
             : sb.auth.signInWithPassword({ email, password });
           const { error } = await fn;
           if (error) return showToast(error.message, true);
-          if (state.authMode === 'signup') {
-            showToast('Account created. Check email if confirmation is enabled.');
-          }
+          if (state.authMode === 'signup') showToast('Account created. Check email if confirmation is enabled.');
         };
       }
 
-      // Header HTML
-      function renderNavbar() {
-        const roleTxt = state.profile ? (state.profile.role === 'donor' ? 'Donor' : 'Receiver') : 'Setup';
+      // Navbar (User Portal vs Admin Desk)
+      function renderNavbar(route) {
+        const isAdminArea = route.startsWith('#/admin/');
         return `
           <header class="top-nav">
             <div class="top-nav-inner">
-              <div class="brand" id="nav-home">
-                <img src="assets/icon-192.png" alt="Logo">
-                <div style="min-width:0;">
-                  <div class="brand-title">Surplus Food Rescue ${state.isAdmin ? '<span class="badge amber" style="margin-left:6px;vertical-align:middle;">Admin</span>' : ''}</div>
-                  <div class="brand-sub"><span class="live-dot"></span>Live · ${esc(roleTxt)}</div>
+              <div class="brand" data-go="${isAdminArea ? '#/admin/overview' : '#/browse'}">
+                <img src="assets/icon-192.png" alt="Save Meal">
+                <div>
+                  <div class="brand-title">Save Meal ${isAdminArea ? '<span class="badge amber">Admin Desk</span>' : (state.isAdmin ? '<span class="badge amber">Admin</span>' : '')}</div>
+                  <div class="brand-sub"><span class="live-dot"></span>${isAdminArea ? 'Operations & Governance' : esc(state.profile ? `${state.profile.role === 'donor' ? 'Donor' : 'Receiver'} Portal` : 'Setup')}</div>
                 </div>
               </div>
-              <div class="nav-actions">
-                <button class="btn btn-ghost btn-sm" id="nav-main">${state.view === 'main' ? (state.profile?.role === 'donor' ? 'Donations' : 'Food Feed') : 'Back'}</button>
-                ${state.isAdmin ? `<button class="btn btn-ghost btn-sm" id="nav-admin" style="${state.view === 'admin' ? 'border-color:var(--amber);color:var(--amber);' : ''}">Moderation</button>` : ''}
-                <button class="btn btn-ghost btn-sm" id="nav-profile">Profile</button>
-                <button class="btn btn-ghost btn-sm nav-label-hide-sm" id="nav-signout">Sign Out</button>
-              </div>
+              <nav class="nav-links" aria-label="Main navigation">
+                ${isAdminArea ? `
+                  <button class="nav-pill ${route === '#/admin/overview' ? 'on' : ''}" data-go="#/admin/overview">Overview</button>
+                  <button class="nav-pill ${route === '#/admin/listings' ? 'on' : ''}" data-go="#/admin/listings">Listings</button>
+                  <button class="nav-pill ${route === '#/admin/activity' ? 'on' : ''}" data-go="#/admin/activity">Activity</button>
+                  <button class="nav-pill ${route === '#/admin/users' ? 'on' : ''}" data-go="#/admin/users">Users</button>
+                  <button class="nav-pill ${route === '#/admin/trash' ? 'on' : ''}" data-go="#/admin/trash">Trash</button>
+                  <button class="nav-pill ${route === '#/admin/governance' ? 'on' : ''}" data-go="#/admin/governance">Governance</button>
+                  <button class="nav-pill admin-pill" data-go="#/browse">Back to User Portal</button>
+                ` : `
+                  <button class="nav-pill ${route === '#/browse' ? 'on' : ''}" data-go="#/browse">Browse</button>
+                  <button class="nav-pill ${route === '#/donor' ? 'on' : ''}" data-go="#/donor">Donate</button>
+                  <button class="nav-pill ${route === '#/pickups' ? 'on' : ''}" data-go="#/pickups">Pickups</button>
+                  <button class="nav-pill ${route === '#/profile' ? 'on' : ''}" data-go="#/profile">Profile</button>
+                  ${state.isAdmin ? `<button class="nav-pill admin-pill" data-go="#/admin/overview">${ICON.shield} Admin Desk</button>` : ''}
+                `}
+                <button class="notif-dot" id="btn-notifs" title="Notifications" aria-label="Notifications">${ICON.bell}<span class="notif-pip ${state.unreadNotifs > 0 ? 'show' : ''}"></span></button>
+                <button class="btn btn-ghost btn-sm hide-sm" id="btn-signout">Sign Out</button>
+              </nav>
             </div>
             <div class="flow-divider"></div>
           </header>
         `;
       }
 
-      function bindNavbar() {
-        document.getElementById('nav-home')?.addEventListener('click', () => { state.view = 'main'; render(); });
-        document.getElementById('nav-main')?.addEventListener('click', () => { state.view = 'main'; render(); });
-        document.getElementById('nav-admin')?.addEventListener('click', () => { state.view = 'admin'; render(); });
-        document.getElementById('nav-profile')?.addEventListener('click', () => { state.view = 'profile'; render(); });
-        document.getElementById('nav-signout')?.addEventListener('click', async () => {
-          await sb.auth.signOut();
-          showToast('Signed out.');
+      // INTERFACE 1 — USER PORTAL VIEWS
+      function renderBrowseView() {
+        const f = state.filters;
+        const now = Date.now();
+        const available = state.listings
+          .filter((l) => !l.deleted_at && !state.pendingUndoHiddenIds.has(l.id) && l.status === 'available' && new Date(l.expires_at).getTime() > now)
+          .sort((a, b) => new Date(a.expires_at) - new Date(b.expires_at));
+        const filtered = available.filter((l) => {
+          if (f.browseDiet !== 'all' && l.diet_type !== f.browseDiet) return false;
+          if (f.browseCategory !== 'all' && (l.category || 'Meals').toLowerCase() !== f.browseCategory.toLowerCase()) return false;
+          if (f.browseQ) {
+            const hay = `${l.title} ${l.pickup_location} ${l.category} ${l.ref_code} ${l.notes || ''}`.toLowerCase();
+            if (!hay.includes(f.browseQ.toLowerCase())) return false;
+          }
+          return true;
         });
-      }
-
-      // Donor View
-      function renderDonorBody() {
-        const myListings = state.listings.filter((l) => l.donor_id === state.user.id);
-        const activeCount = myListings.filter((l) => l.status === 'available').length;
-        const claimedCount = myListings.filter((l) => l.status === 'claimed').length;
 
         return `
           <section class="hero-strip">
             <div class="hero-body">
               <div>
-                <div class="eyebrow">Donor Desk</div>
-                <h1>Share surplus <span class="editorial-accent">while it is fresh.</span></h1>
-                <p class="muted" style="margin-top:4px;">${esc(state.profile.org_name || state.profile.full_name)} · ${activeCount} available, ${claimedCount} claimed</p>
+                <div class="eyebrow">User Portal · Browse</div>
+                <h1>Rescue surplus <span class="editorial-accent">before it expires.</span></h1>
+                <p class="muted" style="margin-top:4px;">${available.length} live listing(s) ready to claim right now.</p>
               </div>
-              <span class="badge green">Role: Donor</span>
+              <div class="row-actions">
+                <button class="btn btn-primary btn-sm" data-go="#/donor">Post Surplus Food</button>
+                <button class="btn btn-ghost btn-sm" data-go="#/pickups">My Pickups</button>
+              </div>
             </div>
             <div class="flow-divider slow"></div>
           </section>
 
-          <div class="split-grid">
-            <form id="post-form" class="beam-card" style="padding:20px;display:flex;flex-direction:column;gap:12px;">
+          <div class="row-between">
+            <input id="browse-q" type="search" placeholder="Search food, category, location, or SM-ref..." value="${esc(f.browseQ)}" style="max-width:340px;">
+            <div class="chip-row">
+              ${[['all','All Diets'],['veg','Veg'],['non_veg','Non-Veg'],['vegan','Vegan']].map(([v,lbl]) => `<button class="chip ${f.browseDiet === v ? 'on' : ''}" data-bdiet="${v}">${lbl}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="chip-row">
+            ${['all','Meals','Bakery','Snacks','Beverages','Fruits & Produce'].map((c) => `<button class="chip ${f.browseCategory === c ? 'on' : ''}" data-bcat="${esc(c)}">${c === 'all' ? 'All Categories' : esc(c)}</button>`).join('')}
+          </div>
+
+          ${filtered.length ? `
+            <div class="cards-grid">
+              ${filtered.map((l) => {
+                const isOwn = l.donor_id === state.user.id;
+                const canClaim = state.profile?.role === 'receiver' && !isOwn;
+                return `
+                  <article class="beam-card subtle">
+                    <div class="listing-card-inner">
+                      <div class="row-between">
+                        <div class="row-actions" style="gap:5px;">
+                          ${refPill(l.ref_code)}
+                          <span class="badge teal">${esc(dietLabel(l.diet_type))}</span>
+                        </div>
+                        <span class="badge amber">${esc(fmtCountdown(l.expires_at))}</span>
+                      </div>
+                      <div>
+                        <h3>${esc(l.title)}</h3>
+                        <p class="tiny" style="margin-top:3px;">${esc(l.category)} · ${l.servings} serving(s) · Until ${esc(fmtDateTime(l.expires_at))}</p>
+                      </div>
+                      <div class="kv-row"><span class="tiny">Pickup</span><strong style="text-align:right;">${esc(l.pickup_location)}</strong></div>
+                      ${l.drop_off_note ? `<div class="kv-row"><span class="tiny">Handover cue</span><span style="text-align:right;">${esc(l.drop_off_note)}</span></div>` : ''}
+                      ${l.notes ? `<p class="muted">${esc(l.notes)}</p>` : ''}
+                      ${renderFlowTracker('available')}
+                      <button class="btn btn-primary btn-full" data-claim="${esc(l.id)}" ${isOwn ? 'disabled' : ''}>
+                        ${isOwn ? 'Your Donation' : canClaim ? 'Claim Pickup' : 'Switch to Receiver to Claim'}
+                      </button>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          ` : `<div class="card" style="text-align:center;padding:30px;"><h3>No live listings match right now</h3><p class="muted" style="margin-top:6px;">New surplus donations appear live as soon as donors post them.</p></div>`}
+        `;
+      }
+
+      function renderDonorView() {
+        const d = state.donorDraft;
+        const mine = state.listings.filter((l) => !l.deleted_at && !state.pendingUndoHiddenIds.has(l.id) && l.donor_id === state.user.id);
+        const isDonor = state.profile?.role === 'donor';
+
+        return `
+          <section class="hero-strip">
+            <div class="hero-body">
               <div>
-                <div class="eyebrow">New Listing</div>
-                <h2 style="margin-top:2px;">Post Surplus Food</h2>
+                <div class="eyebrow">User Portal · Donor</div>
+                <h1>Post surplus <span class="editorial-accent">in seconds.</span></h1>
+                <p class="muted" style="margin-top:4px;">Anti-spam guard: max 3 posts/hour, max 5 open listings.${state.isAdmin ? ' (Admin bypass active)' : ''}</p>
               </div>
+              ${state.lastPostedRef ? `<div class="row-actions"><span class="tiny">Latest Ref:</span>${refPill(state.lastPostedRef)}</div>` : ''}
+            </div>
+            <div class="flow-divider slow"></div>
+          </section>
+
+          ${!isDonor ? `
+            <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <div><h3>Your role is currently Receiver</h3><p class="muted">Switch to Donor in Profile to post new surplus food listings.</p></div>
+              <button class="btn btn-primary btn-sm" data-go="#/profile">Open Profile</button>
+            </div>
+          ` : ''}
+
+          <div class="split-grid">
+            <form id="donor-form" class="beam-card" style="padding:20px;display:flex;flex-direction:column;gap:11px;">
+              <div><div class="eyebrow">New Listing</div><h2 style="margin-top:2px;">Post Surplus Food</h2></div>
+              <div class="field"><label for="df-title">Food title</label><input id="df-title" value="${esc(d.title)}" placeholder="e.g. Veg pulao & raita trays" required minlength="2"></div>
 
               <div class="field">
-                <label for="d-title">Food title</label>
-                <input id="d-title" placeholder="e.g. Veg meals: rice, dal, sabzi" required minlength="2">
+                <label>Category</label>
+                <div class="chip-row">${CATEGORIES.map((c) => `<button type="button" class="chip ${d.category === c ? 'on' : ''}" data-dcat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+                ${d.category === 'Other' ? `<input id="df-cat-other" value="${esc(d.categoryOther)}" placeholder="Enter custom category" style="margin-top:5px;" required>` : ''}
               </div>
 
               <div class="grid-2">
-                <div class="field">
-                  <label for="d-diet">Diet type</label>
-                  <select id="d-diet">
-                    <option value="veg">Veg</option>
-                    <option value="vegan">Vegan</option>
-                    <option value="non_veg">Non-Veg</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="d-servings">Servings</label>
-                  <input id="d-servings" type="number" min="1" max="500" value="15" required>
-                </div>
+                <div class="field"><label for="df-diet">Diet type</label><select id="df-diet"><option value="veg" ${d.diet_type === 'veg' ? 'selected' : ''}>Veg</option><option value="vegan" ${d.diet_type === 'vegan' ? 'selected' : ''}>Vegan</option><option value="non_veg" ${d.diet_type === 'non_veg' ? 'selected' : ''}>Non-Veg</option></select></div>
+                <div class="field"><label for="df-serv">Servings</label><input id="df-serv" type="number" min="1" max="500" value="${esc(d.servings)}" required></div>
               </div>
 
               <div class="field">
-                <label for="d-location">Pickup location</label>
-                <input id="d-location" value="${esc(state.profile.org_name || '')}" placeholder="Hostel gate, counter, or street address" required>
+                <label>Pickup location</label>
+                <div class="chip-row">${LOCATIONS.map((loc) => `<button type="button" class="chip ${d.locationChip === loc ? 'on' : ''}" data-dloc="${esc(loc)}">${esc(loc)}</button>`).join('')}</div>
+                ${d.locationChip === 'Other' ? `<input id="df-loc-other" value="${esc(d.locationOther)}" placeholder="Exact building, street, or counter" style="margin-top:5px;" required>` : ''}
               </div>
 
-              <div class="field">
-                <label for="d-expires">Pick up before</label>
-                <input id="d-expires" type="datetime-local" value="${esc(defaultExpiryInputValue())}" required>
-              </div>
-
-              <div class="field">
-                <label for="d-notes">Optional notes</label>
-                <textarea id="d-notes" placeholder="Packaging details, allergens, or gate instructions"></textarea>
-              </div>
-
-              <button class="btn btn-primary btn-full" type="submit">Publish Surplus Listing</button>
+              <div class="field"><label for="df-cue">Drop-off / handover cue</label><input id="df-cue" value="${esc(d.drop_off_note)}" placeholder="e.g. Ask security at Gate 2, bring containers"></div>
+              <div class="field"><label for="df-exp">Pick up before</label><input id="df-exp" type="datetime-local" value="${esc(defaultExpiryInputValue())}" required></div>
+              <div class="field"><label for="df-notes">Optional notes</label><textarea id="df-notes" placeholder="Freshness, allergens, packing notes">${esc(d.notes)}</textarea></div>
+              <button class="btn btn-primary btn-full" type="submit" ${!isDonor ? 'disabled' : ''}>Publish Listing</button>
             </form>
 
             <section style="display:flex;flex-direction:column;gap:12px;">
-              <div class="row-between">
-                <h2>My Donations</h2>
-                <span class="tiny">${myListings.length} total</span>
-              </div>
-
-              ${myListings.length ? `
-                <div style="display:flex;flex-direction:column;gap:12px;">
-                  ${myListings.map((l) => {
-                    const receiver = l.claimed_by ? state.profileMap[l.claimed_by] : null;
-                    const isActiveCard = l.status === 'available' || l.status === 'claimed';
-                    return `
-                      <article class="${isActiveCard ? `beam-card ${l.status === 'claimed' ? 'amber' : 'subtle'}` : 'card'}">
-                        <div class="listing-card-inner" style="${isActiveCard ? '' : 'padding:0;'}">
-                          <div class="row-between">
-                            <div class="row-actions" style="gap:6px;">
-                              ${statusBadge(l.status)}
-                              <span class="badge teal">${esc(dietLabel(l.diet_type))}</span>
-                            </div>
-                            <span class="tiny" style="font-weight:700;">${esc(fmtCountdown(l.expires_at))}</span>
-                          </div>
-
-                          <div>
-                            <h3>${esc(l.title)}</h3>
-                            <p class="tiny" style="margin-top:3px;">${l.servings} serving(s) · ${esc(l.pickup_location)} · Until ${esc(fmtDateTime(l.expires_at))}</p>
-                            ${l.notes ? `<p class="muted" style="margin-top:6px;">${esc(l.notes)}</p>` : ''}
-                          </div>
-
-                          ${renderFlowTracker(l.status)}
-
-                          ${receiver ? `
-                            <div class="contact-box">
-                              <strong style="color:var(--emerald-deep);">Claimed by ${esc(receiver.full_name)}</strong>
-                              <span class="tiny">${esc(receiver.org_name || 'Receiver')} · Phone: ${esc(fmtPhone(receiver.phone))}</span>
-                            </div>
-                          ` : ''}
-
-                          ${isActiveCard ? `
-                            <div class="row-actions" style="padding-top:4px;">
-                              ${l.status === 'claimed' ? `<button class="btn btn-primary btn-sm" data-mark-picked="${esc(l.id)}">Mark Picked Up</button>` : ''}
-                              <button class="btn btn-danger btn-sm" data-cancel-listing="${esc(l.id)}">Cancel</button>
-                            </div>
-                          ` : ''}
-                        </div>
-                      </article>
-                    `;
-                  }).join('')}
-                </div>
-              ` : `
-                <div class="card" style="text-align:center;padding:28px;">
-                  <h3>No donations posted yet</h3>
-                  <p class="muted" style="margin-top:6px;">Use the form to list your first surplus meal for nearby receivers.</p>
-                </div>
-              `}
+              <div class="row-between"><h2>My Donations</h2><span class="tiny">${mine.length} active/history</span></div>
+              ${mine.length ? mine.map((l) => {
+                const receiver = l.claimed_by ? state.profileMap[l.claimed_by] : null;
+                const active = l.status === 'available' || l.status === 'claimed';
+                return `
+                  <article class="${active ? `beam-card ${l.status === 'claimed' ? 'amber' : 'subtle'}` : 'card'}">
+                    <div class="listing-card-inner" style="${active ? '' : 'padding:0;'}">
+                      <div class="row-between">
+                        <div class="row-actions" style="gap:5px;">${refPill(l.ref_code)} ${statusBadge(l.status, isExpired(l))} <span class="badge teal">${esc(dietLabel(l.diet_type))}</span></div>
+                        <span class="tiny">${esc(fmtCountdown(l.expires_at))}</span>
+                      </div>
+                      <div>
+                        <h3>${esc(l.title)}</h3>
+                        <p class="tiny" style="margin-top:3px;">${esc(l.category)} · ${l.servings} serving(s) · ${esc(l.pickup_location)}</p>
+                      </div>
+                      ${renderFlowTracker(l.status)}
+                      ${receiver ? `<div class="contact-box"><strong>Claimed by ${esc(receiver.full_name)}</strong><span class="tiny">${esc(receiver.org_name || 'Receiver')} · ${esc(fmtPhone(receiver.phone))}</span></div>` : ''}
+                      <div class="row-actions">
+                        ${l.status === 'claimed' ? `<button class="btn btn-primary btn-sm" data-donor-status="picked_up" data-id="${esc(l.id)}">Confirm Handover</button>` : ''}
+                        ${active ? `<button class="btn btn-ghost btn-sm" data-donor-status="cancelled" data-id="${esc(l.id)}">Cancel</button>` : ''}
+                        <button class="btn btn-danger btn-sm" data-softdel="${esc(l.id)}">Delete</button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('') : `<div class="card" style="text-align:center;padding:28px;"><h3>No donations yet</h3><p class="muted" style="margin-top:4px;">Your posted items will show here with live claim tracking.</p></div>`}
             </section>
           </div>
         `;
       }
 
-      // Receiver View
-      function renderReceiverBody() {
-        const now = Date.now();
-        const availableAll = state.listings
-          .filter((l) => l.status === 'available' && new Date(l.expires_at).getTime() > now)
-          .sort((a, b) => new Date(a.expires_at) - new Date(b.expires_at));
-
-        const filtered = availableAll.filter((l) => state.dietFilter === 'all' || l.diet_type === state.dietFilter);
-        const myPickups = state.listings.filter((l) => l.claimed_by === state.user.id);
-
+      function renderPickupsView() {
+        const mine = state.listings.filter((l) => !l.deleted_at && l.claimed_by === state.user.id);
         return `
           <section class="hero-strip">
             <div class="hero-body">
-              <div>
-                <div class="eyebrow">Receiver Feed</div>
-                <h1>Rescue fresh food <span class="editorial-accent">before it expires.</span></h1>
-                <p class="muted" style="margin-top:4px;">${availableAll.length} live listing(s) available · ${myPickups.filter((x) => x.status === 'claimed').length} active pickup(s)</p>
-              </div>
-              <div class="tab-bar">
-                <button class="tab-btn ${state.receiverTab === 'browse' ? 'on' : ''}" data-rtab="browse">Browse Available (${availableAll.length})</button>
-                <button class="tab-btn ${state.receiverTab === 'pickups' ? 'on' : ''}" data-rtab="pickups">My Pickups (${myPickups.length})</button>
-              </div>
+              <div><div class="eyebrow">User Portal · Pickups</div><h1>My <span class="editorial-accent">pickups.</span></h1><p class="muted" style="margin-top:4px;">${mine.filter((x) => x.status === 'claimed').length} active claim(s) awaiting collection.</p></div>
+              <button class="btn btn-primary btn-sm" data-go="#/browse">Browse More</button>
             </div>
             <div class="flow-divider slow"></div>
           </section>
-
-          ${state.receiverTab === 'browse' ? `
-            <div class="row-between">
-              <div class="chip-row">
-                ${[['all','All Diets'],['veg','Veg'],['non_veg','Non-Veg'],['vegan','Vegan']].map(([v,lbl]) => `
-                  <button class="chip ${state.dietFilter === v ? 'on' : ''}" data-diet="${v}">${lbl}</button>
-                `).join('')}
-              </div>
-              <span class="tiny">Sorted by soonest expiry</span>
+          ${mine.length ? `
+            <div class="cards-grid">
+              ${mine.map((l) => {
+                const donor = state.profileMap[l.donor_id];
+                const isClaimed = l.status === 'claimed';
+                return `
+                  <article class="${isClaimed ? 'beam-card amber' : 'card'}">
+                    <div class="listing-card-inner" style="${isClaimed ? '' : 'padding:0;'}">
+                      <div class="row-between"><div class="row-actions" style="gap:5px;">${refPill(l.ref_code)} ${statusBadge(l.status)}</div><span class="tiny">${esc(fmtDateTime(l.expires_at))}</span></div>
+                      <div><h3>${esc(l.title)}</h3><p class="tiny" style="margin-top:3px;">${esc(l.category)} · ${l.servings} serving(s)</p></div>
+                      ${renderFlowTracker(l.status)}
+                      <div class="contact-box">
+                        <strong>Donor: ${esc(donor ? (donor.org_name || donor.full_name) : 'Matched Donor')}</strong>
+                        <span class="tiny">${esc(donor ? `${donor.full_name} · ${fmtPhone(donor.phone)}` : '')}</span>
+                        <span class="tiny">Location: ${esc(l.pickup_location)}${l.drop_off_note ? ` · ${esc(l.drop_off_note)}` : ''}</span>
+                      </div>
+                      ${isClaimed ? `<button class="btn btn-danger btn-sm btn-full" data-unclaim="${esc(l.id)}">Release Claim</button>` : ''}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
             </div>
-
-            ${filtered.length ? `
-              <div class="cards-grid">
-                ${filtered.map((l) => {
-                  const isOwn = l.donor_id === state.user.id;
-                  return `
-                    <article class="beam-card subtle">
-                      <div class="listing-card-inner">
-                        <div class="row-between">
-                          <div class="row-actions" style="gap:6px;">
-                            <span class="badge green">Available</span>
-                            <span class="badge teal">${esc(dietLabel(l.diet_type))}</span>
-                          </div>
-                          <span class="badge amber">${esc(fmtCountdown(l.expires_at))}</span>
-                        </div>
-
-                        <div>
-                          <h3>${esc(l.title)}</h3>
-                          <p class="tiny" style="margin-top:4px;">${l.servings} serving(s) · Pick up before ${esc(fmtDateTime(l.expires_at))}</p>
-                        </div>
-
-                        <div class="kv-row">
-                          <span class="tiny">Location</span>
-                          <strong style="text-align:right;">${esc(l.pickup_location)}</strong>
-                        </div>
-
-                        ${l.notes ? `<p class="muted">${esc(l.notes)}</p>` : ''}
-
-                        ${renderFlowTracker('available')}
-
-                        <button class="btn btn-primary btn-full" data-claim="${esc(l.id)}" ${isOwn ? 'disabled' : ''}>
-                          ${isOwn ? 'Your Donation' : 'Claim Pickup'}
-                        </button>
-                      </div>
-                    </article>
-                  `;
-                }).join('')}
-              </div>
-            ` : `
-              <div class="card" style="text-align:center;padding:30px;">
-                <h3>No available listings match right now</h3>
-                <p class="muted" style="margin-top:6px;">New surplus donations appear live as soon as donors post them.</p>
-              </div>
-            `}
-          ` : `
-            ${myPickups.length ? `
-              <div class="cards-grid">
-                ${myPickups.map((l) => {
-                  const donor = state.profileMap[l.donor_id];
-                  const isClaimed = l.status === 'claimed';
-                  return `
-                    <article class="${isClaimed ? 'beam-card amber' : 'card'}">
-                      <div class="listing-card-inner" style="${isClaimed ? '' : 'padding:0;'}">
-                        <div class="row-between">
-                          <div class="row-actions" style="gap:6px;">
-                            ${statusBadge(l.status)}
-                            <span class="badge teal">${esc(dietLabel(l.diet_type))}</span>
-                          </div>
-                          <span class="tiny">${esc(fmtDateTime(l.expires_at))}</span>
-                        </div>
-
-                        <div>
-                          <h3>${esc(l.title)}</h3>
-                          <p class="tiny" style="margin-top:3px;">${l.servings} serving(s) · ${esc(l.pickup_location)}</p>
-                        </div>
-
-                        ${renderFlowTracker(l.status)}
-
-                        ${donor ? `
-                          <div class="contact-box">
-                            <strong style="color:var(--emerald-deep);">Donor: ${esc(donor.org_name || donor.full_name)}</strong>
-                            <span class="tiny">Contact: ${esc(donor.full_name)} · Phone: ${esc(fmtPhone(donor.phone))}</span>
-                            <span class="tiny">Pickup point: ${esc(l.pickup_location)}</span>
-                          </div>
-                        ` : ''}
-
-                        ${isClaimed ? `
-                          <button class="btn btn-danger btn-sm btn-full" data-unclaim="${esc(l.id)}">Release Claim</button>
-                        ` : ''}
-                      </div>
-                    </article>
-                  `;
-                }).join('')}
-              </div>
-            ` : `
-              <div class="card" style="text-align:center;padding:30px;">
-                <h3>No pickups claimed yet</h3>
-                <p class="muted" style="margin-top:6px;">Browse available food to reserve a pickup.</p>
-                <button class="btn btn-primary btn-sm" style="margin-top:12px;" data-rtab="browse">Browse Available Food</button>
-              </div>
-            `}
-          `}
+          ` : `<div class="card" style="text-align:center;padding:30px;"><h3>No pickups claimed yet</h3><p class="muted" style="margin-top:6px;">Visit Browse to reserve available food.</p><button class="btn btn-primary btn-sm" style="margin-top:12px;" data-go="#/browse">Browse Available</button></div>`}
         `;
       }
 
-      // Profile View (Edit details & switch between Donor / Receiver)
-      function renderProfileBody() {
+      function renderProfileView() {
         const p = state.profile;
-        const phoneDigits = normalizePhone(p?.phone);
-
+        if (!p) return `<div class="card"><h3>Please complete onboarding first.</h3></div>`;
+        const phone55 = (() => { const d = normalizePhone(p.phone); return d.length > 5 ? `${d.slice(0,5)} ${d.slice(5)}` : d; })();
         return `
           <section class="hero-strip">
             <div class="hero-body">
-              <div>
-                <div class="eyebrow">Account Settings</div>
-                <h1>Your <span class="editorial-accent">profile.</span></h1>
-                <p class="muted" style="margin-top:4px;">${esc(state.user.email)}</p>
-              </div>
+              <div><div class="eyebrow">Account Settings</div><h1>Your <span class="editorial-accent">profile.</span></h1><p class="muted" style="margin-top:4px;">${esc(state.user.email)}</p></div>
               <button class="btn btn-danger btn-sm" id="prof-signout">Sign Out</button>
             </div>
             <div class="flow-divider slow"></div>
           </section>
-
-          <form id="profile-form" class="beam-card" style="max-width:560px;padding:22px;display:flex;flex-direction:column;gap:14px;">
-            <div class="field">
-              <label>Active Role</label>
-              <div class="role-grid">
-                <button type="button" class="role-option ${p.role === 'receiver' ? 'on' : ''}" data-prole="receiver">
-                  <strong>Receiver</strong>
-                  <span>Browse available food and claim pickups</span>
-                </button>
-                <button type="button" class="role-option ${p.role === 'donor' ? 'on' : ''}" data-prole="donor">
-                  <strong>Donor</strong>
-                  <span>Post surplus food and manage donations</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="pr-name">Full Name</label>
-              <input id="pr-name" value="${esc(p.full_name)}" required minlength="2">
-            </div>
-
-            <div class="field">
-              <label for="pr-phone">Phone Number (10 digits)</label>
-              <div class="phone-row">
-                <div class="phone-prefix">+91</div>
-                <input id="pr-phone" type="tel" inputmode="numeric" maxlength="10" value="${esc(phoneDigits)}" required pattern="\\d{10}">
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="pr-org">Organization / Hostel / NGO Name</label>
-              <input id="pr-org" value="${esc(p.org_name || '')}" required>
-            </div>
-
+          <form id="profile-form" class="beam-card" style="max-width:560px;padding:22px;display:flex;flex-direction:column;gap:13px;">
+            <div class="field"><label>Active Role</label><div class="role-grid">
+              <button type="button" class="role-option ${p.role === 'receiver' ? 'on' : ''}" data-prole="receiver"><strong>Receiver</strong><span>Browse & claim pickups</span></button>
+              <button type="button" class="role-option ${p.role === 'donor' ? 'on' : ''}" data-prole="donor"><strong>Donor</strong><span>Post surplus meals</span></button>
+            </div></div>
+            <div class="field"><label for="pr-name">Full Name</label><input id="pr-name" autocomplete="name" value="${esc(p.full_name)}" required minlength="2"></div>
+            <div class="field"><label for="pr-phone">Mobile Number (+91, 10 digits)</label><div class="phone-row"><div class="phone-prefix">+91</div><input id="pr-phone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="11" value="${esc(phone55)}" required></div></div>
+            <div class="field"><label for="pr-org">Organization / Hostel / NGO</label><input id="pr-org" autocomplete="organization" value="${esc(p.org_name || '')}" required></div>
             <button class="btn btn-primary" type="submit" style="align-self:flex-start;">Save Changes</button>
           </form>
         `;
       }
 
-      // Admin Moderation View (visible only when email is in public.sfr_admins)
-      function renderAdminBody() {
-        const total = state.listings.length;
-        const available = state.listings.filter((l) => l.status === 'available').length;
-        const claimed = state.listings.filter((l) => l.status === 'claimed').length;
-        const pickedUp = state.listings.filter((l) => l.status === 'picked_up').length;
+      // INTERFACE 2 — ADMIN DESK VIEWS
+      function renderAdminOverview() {
+        const live = state.listings.filter((l) => !l.deleted_at);
+        const now = Date.now();
+        const activeAvail = live.filter((l) => l.status === 'available' && !isExpired(l));
+        const pendingPickups = live.filter((l) => l.status === 'claimed');
+        const pickedUp = live.filter((l) => l.status === 'picked_up');
+        const servingsRescued = pickedUp.reduce((s, l) => s + (Number(l.servings) || 0), 0);
+        const urgentQueue = live
+          .filter((l) => l.status === 'claimed' || (l.status === 'available' && !isExpired(l) && new Date(l.expires_at).getTime() - now <= 2 * 3600000))
+          .sort((a, b) => new Date(a.expires_at) - new Date(b.expires_at));
 
         return `
           <section class="hero-strip">
             <div class="hero-body">
-              <div>
-                <div class="eyebrow" style="color:var(--amber);">Admin Moderation</div>
-                <h1>Moderate <span class="editorial-accent">all listings.</span></h1>
-                <p class="muted" style="margin-top:4px;">${total} total · ${available} available · ${claimed} claimed · ${pickedUp} picked up · ${state.allProfiles.length} member(s)</p>
-              </div>
-              <span class="badge amber">Allowlisted Admin</span>
+              <div><div class="eyebrow amber">Admin Desk · Daily Operations</div><h1>Live rescue <span class="editorial-accent">command center.</span></h1><p class="muted" style="margin-top:4px;">Real-time counts exclude Trash / soft-deleted records.</p></div>
+              <button class="btn btn-ghost btn-sm" data-go="#/admin/trash">Trash (${state.listings.filter((l) => l.deleted_at).length})</button>
             </div>
             <div class="flow-divider slow"></div>
           </section>
 
-          <section style="display:flex;flex-direction:column;gap:12px;">
-            <div class="row-between">
-              <h2>All Food Listings</h2>
-              <span class="tiny">RLS-verified moderation access</span>
-            </div>
+          <div class="kpi-grid">
+            <button class="kpi-card" data-kpi-status="available"><span class="kpi-lbl">Active Available</span><span class="kpi-val">${activeAvail.length}</span></button>
+            <button class="kpi-card" data-kpi-status="claimed"><span class="kpi-lbl">Pending Pickups</span><span class="kpi-val amber">${pendingPickups.length}</span></button>
+            <button class="kpi-card" data-kpi-status="picked_up"><span class="kpi-lbl">Picked Up</span><span class="kpi-val">${pickedUp.length}</span></button>
+            <button class="kpi-card" data-go="#/admin/listings"><span class="kpi-lbl">Total Servings Rescued</span><span class="kpi-val">${servingsRescued}</span></button>
+          </div>
 
-            ${state.listings.length ? `
-              <div class="cards-grid">
-                ${state.listings.map((l) => {
-                  const donor = state.profileMap[l.donor_id];
-                  const receiver = l.claimed_by ? state.profileMap[l.claimed_by] : null;
-                  const active = l.status === 'available' || l.status === 'claimed';
-                  return `
-                    <article class="${active ? `beam-card ${l.status === 'claimed' ? 'amber' : 'subtle'}` : 'card'}">
-                      <div class="listing-card-inner" style="${active ? '' : 'padding:0;'}">
-                        <div class="row-between">
-                          <div class="row-actions" style="gap:6px;">
-                            ${statusBadge(l.status)}
-                            <span class="badge teal">${esc(dietLabel(l.diet_type))}</span>
-                          </div>
-                          <span class="tiny">${esc(fmtCountdown(l.expires_at))}</span>
-                        </div>
-                        <div>
-                          <h3>${esc(l.title)}</h3>
-                          <p class="tiny" style="margin-top:3px;">${l.servings} serving(s) · ${esc(l.pickup_location)} · Until ${esc(fmtDateTime(l.expires_at))}</p>
-                          ${l.notes ? `<p class="muted" style="margin-top:5px;">${esc(l.notes)}</p>` : ''}
-                        </div>
-                        ${renderFlowTracker(l.status)}
-                        <div class="contact-box">
-                          <span class="tiny"><strong>Donor:</strong> ${esc(donor ? `${donor.full_name} (${donor.org_name || 'Donor'}) · ${fmtPhone(donor.phone)}` : l.donor_id)}</span>
-                          ${receiver ? `<span class="tiny"><strong>Receiver:</strong> ${esc(`${receiver.full_name} (${receiver.org_name || 'Receiver'}) · ${fmtPhone(receiver.phone)}`)}</span>` : ''}
-                        </div>
-                        <div class="row-actions">
-                          ${l.status !== 'picked_up' ? `<button class="btn btn-primary btn-sm" data-adm-status="picked_up" data-adm-id="${esc(l.id)}">Mark Picked Up</button>` : ''}
-                          ${l.status !== 'cancelled' && l.status !== 'picked_up' ? `<button class="btn btn-ghost btn-sm" data-adm-status="cancelled" data-adm-id="${esc(l.id)}">Cancel</button>` : ''}
-                          <button class="btn btn-danger btn-sm" data-adm-delete="${esc(l.id)}">Delete</button>
-                        </div>
+          <div class="split-equal">
+            <section style="display:flex;flex-direction:column;gap:12px;">
+              <div class="row-between"><h2>Pending Pickups & Expiring Soon</h2><button class="btn btn-ghost btn-sm" data-go="#/admin/listings">All Listings</button></div>
+              ${urgentQueue.length ? urgentQueue.map((l) => {
+                const receiver = l.claimed_by ? state.profileMap[l.claimed_by] : null;
+                return `
+                  <article class="beam-card ${l.status === 'claimed' ? 'amber' : 'subtle'}">
+                    <div class="listing-card-inner">
+                      <div class="row-between"><div class="row-actions" style="gap:5px;">${refPill(l.ref_code)} ${statusBadge(l.status)}</div><span class="badge amber">${esc(fmtCountdown(l.expires_at))}</span></div>
+                      <div><h3>${esc(l.title)}</h3><p class="tiny">${l.servings} serving(s) · ${esc(l.pickup_location)}${receiver ? ` · Receiver: ${esc(receiver.full_name)}` : ''}</p></div>
+                      <div class="row-actions">
+                        <button class="btn btn-primary btn-sm" data-adm-act="picked_up" data-id="${esc(l.id)}">Confirm Handover</button>
+                        ${l.status === 'claimed' ? `<button class="btn btn-ghost btn-sm" data-adm-act="unclaim" data-id="${esc(l.id)}">Release Claim</button>` : ''}
+                        <button class="btn btn-ghost btn-sm" data-adm-act="cancelled" data-id="${esc(l.id)}">Cancel</button>
+                        <button class="btn btn-ghost btn-sm" data-open-drawer="${esc(l.id)}">Details</button>
                       </div>
-                    </article>
-                  `;
-                }).join('')}
-              </div>
-            ` : `
-              <div class="card" style="text-align:center;padding:28px;">
-                <h3>No listings yet</h3>
-                <p class="muted" style="margin-top:6px;">Posted donations will appear here for moderation.</p>
-              </div>
-            `}
-          </section>
-
-          <section style="display:flex;flex-direction:column;gap:10px;">
-            <h2>Registered Members (${state.allProfiles.length})</h2>
-            ${state.allProfiles.length ? `
-              <div class="cards-grid">
-                ${state.allProfiles.map((u) => `
-                  <div class="card" style="padding:14px;">
-                    <div class="row-between">
-                      <strong>${esc(u.full_name)}</strong>
-                      <span class="badge ${u.role === 'donor' ? 'green' : 'teal'}">${esc(u.role)}</span>
                     </div>
-                    <div class="tiny" style="margin-top:4px;">${esc(u.org_name || 'No organization')} · ${esc(fmtPhone(u.phone))}</div>
+                  </article>
+                `;
+              }).join('') : `<div class="card" style="padding:24px;text-align:center;"><p class="muted">All clear — no pending pickups or expiring items.</p></div>`}
+            </section>
+
+            <section style="display:flex;flex-direction:column;gap:12px;">
+              <div class="row-between"><h2>Recent Activity</h2><button class="btn btn-ghost btn-sm" data-go="#/admin/activity">Full Log</button></div>
+              <div class="card" style="display:flex;flex-direction:column;gap:10px;padding:14px;">
+                ${state.activityLog.slice(0, 8).map((a) => `
+                  <div style="border-bottom:1px dashed var(--border);padding-bottom:8px;">
+                    <div class="row-between">${actionBadge(a.action)}<span class="tiny">${esc(fmtDateTime(a.created_at))}</span></div>
+                    <div style="font-size:12.5px;margin-top:3px;"><strong>${esc(a.ref_code || '—')}</strong> · ${esc(a.details || '')}</div>
+                    <div class="tiny">${esc(a.actor_name || 'User')} (${esc(a.actor_role || 'user')})</div>
                   </div>
-                `).join('')}
+                `).join('') || `<p class="tiny">No activity logged yet.</p>`}
               </div>
-            ` : `<div class="card"><p class="tiny">No profiles registered yet.</p></div>`}
-          </section>
+            </section>
+          </div>
         `;
+      }
+
+      function renderAdminListings() {
+        const f = state.filters;
+        const rows = state.listings.filter((l) => {
+          if (l.deleted_at) return false;
+          const exp = isExpired(l);
+          if (f.adminStatus === 'expired') { if (!(l.status === 'available' && exp)) return false; }
+          else if (f.adminStatus !== 'all' && l.status !== f.adminStatus) return false;
+          if (f.adminDiet !== 'all' && l.diet_type !== f.adminDiet) return false;
+          if (f.adminQ) {
+            const d = state.profileMap[l.donor_id];
+            const hay = `${l.ref_code} ${l.title} ${l.category} ${l.pickup_location} ${d?.full_name || ''} ${d?.org_name || ''}`.toLowerCase();
+            if (!hay.includes(f.adminQ.toLowerCase())) return false;
+          }
+          return true;
+        });
+
+        return `
+          <div class="row-between"><div><div class="eyebrow amber">Admin Desk</div><h1>All Listings</h1></div><span class="tiny">${rows.length} record(s)</span></div>
+          <div class="row-between">
+            <input id="adm-q" type="search" placeholder="Search Ref ID, food, donor, location..." value="${esc(f.adminQ)}" style="max-width:340px;">
+            <div class="chip-row">
+              ${[['all','All'],['available','Available'],['claimed','Claimed'],['picked_up','Picked Up'],['cancelled','Cancelled'],['expired','Expired']].map(([k,lbl]) => `<button class="chip ${f.adminStatus === k ? 'on' : ''}" data-ast="${k}">${lbl}</button>`).join('')}
+            </div>
+          </div>
+          <div class="chip-row">
+            ${[['all','All Diets'],['veg','Veg'],['non_veg','Non-Veg'],['vegan','Vegan']].map(([k,lbl]) => `<button class="chip ${f.adminDiet === k ? 'on' : ''}" data-adiet="${k}">${lbl}</button>`).join('')}
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Ref</th><th>Food Item</th><th>Donor</th><th>Status</th><th>Servings</th><th>Expiry</th><th>Actions</th></tr></thead>
+              <tbody>
+                ${rows.length ? rows.map((l) => {
+                  const donor = state.profileMap[l.donor_id];
+                  return `
+                    <tr class="clickable" data-open-drawer="${esc(l.id)}">
+                      <td>${refPill(l.ref_code)}</td>
+                      <td><strong>${esc(l.title)}</strong><div class="tiny">${esc(l.category)} · ${esc(dietLabel(l.diet_type))}</div></td>
+                      <td>${esc(donor ? donor.full_name : '—')}<div class="tiny">${esc(donor ? donor.org_name || '' : '')}</div></td>
+                      <td>${statusBadge(l.status, isExpired(l))}</td>
+                      <td>${l.servings}</td>
+                      <td><span class="tiny">${esc(fmtDateTime(l.expires_at))}</span></td>
+                      <td><button class="btn btn-ghost btn-sm" data-open-drawer="${esc(l.id)}">View</button></td>
+                    </tr>
+                  `;
+                }).join('') : `<tr><td colspan="7" style="text-align:center;padding:24px;" class="muted">No listings match this filter.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderAdminActivity() {
+        const q = state.filters.activityQ.toLowerCase();
+        const rows = state.activityLog.filter((a) => !q || `${a.ref_code} ${a.action} ${a.actor_name} ${a.actor_role} ${a.details}`.toLowerCase().includes(q));
+        return `
+          <div class="row-between"><div><div class="eyebrow amber">Admin Desk</div><h1>Activity Log</h1></div><span class="tiny">${rows.length} event(s)</span></div>
+          <input id="act-q" type="search" placeholder="Search Ref ID, actor, action, details..." value="${esc(state.filters.activityQ)}" style="max-width:360px;">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time</th><th>Action</th><th>Ref</th><th>Actor</th><th>Details</th></tr></thead>
+              <tbody>
+                ${rows.length ? rows.map((a) => `
+                  <tr>
+                    <td class="tiny">${esc(fmtDateTime(a.created_at))}</td>
+                    <td>${actionBadge(a.action)}</td>
+                    <td>${a.ref_code ? refPill(a.ref_code) : '—'}</td>
+                    <td><strong>${esc(a.actor_name || 'System')}</strong><div class="tiny">${esc(a.actor_role || '')}</div></td>
+                    <td>${esc(a.details || '')}</td>
+                  </tr>
+                `).join('') : `<tr><td colspan="5" style="text-align:center;padding:24px;" class="muted">No activity events yet.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderAdminUsers() {
+        const f = state.filters;
+        const users = state.allProfiles.filter((u) => {
+          if (f.usersRole !== 'all' && u.role !== f.usersRole) return false;
+          if (f.usersQ && !`${u.full_name} ${u.org_name} ${u.phone} ${u.role}`.toLowerCase().includes(f.usersQ.toLowerCase())) return false;
+          return true;
+        });
+        return `
+          <div class="row-between"><div><div class="eyebrow amber">Admin Desk</div><h1>Users Directory</h1></div><span class="tiny">${users.length} profile(s)</span></div>
+          <div class="row-between">
+            <input id="usr-q" type="search" placeholder="Search name, org, phone..." value="${esc(f.usersQ)}" style="max-width:340px;">
+            <div class="chip-row">
+              ${[['all','All'],['donor','Donors'],['receiver','Receivers']].map(([k,lbl]) => `<button class="chip ${f.usersRole === k ? 'on' : ''}" data-urole="${k}">${lbl}</button>`).join('')}
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Role</th><th>Organization</th><th>Phone</th><th>Joined</th><th>Activity</th></tr></thead>
+              <tbody>
+                ${users.length ? users.map((u) => {
+                  const posted = state.listings.filter((l) => l.donor_id === u.id).length;
+                  const claimed = state.listings.filter((l) => l.claimed_by === u.id).length;
+                  return `
+                    <tr>
+                      <td><strong>${esc(u.full_name)}</strong></td>
+                      <td><span class="badge ${u.role === 'donor' ? 'green' : 'teal'}">${esc(u.role)}</span></td>
+                      <td>${esc(u.org_name || '—')}</td>
+                      <td class="mono tiny">${esc(fmtPhone(u.phone))}</td>
+                      <td class="tiny">${esc(fmtDateTime(u.created_at))}</td>
+                      <td class="tiny">${posted} posted · ${claimed} claimed</td>
+                    </tr>
+                  `;
+                }).join('') : `<tr><td colspan="6" style="text-align:center;padding:24px;" class="muted">No users found.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderAdminTrash() {
+        const trashed = state.listings.filter((l) => l.deleted_at);
+        return `
+          <div class="row-between"><div><div class="eyebrow amber">Admin Desk</div><h1>Trash / Hidden Queue</h1></div><span class="tiny">${trashed.length} hidden</span></div>
+          ${trashed.length ? `
+            <div class="cards-grid">
+              ${trashed.map((l) => `
+                <article class="card">
+                  <div class="row-between">${refPill(l.ref_code)}<span class="badge red">Soft-Deleted</span></div>
+                  <h3 style="margin-top:8px;">${esc(l.title)}</h3>
+                  <p class="tiny" style="margin-top:3px;">${esc(l.category)} · ${l.servings} serving(s) · Deleted ${esc(fmtDateTime(l.deleted_at))}</p>
+                  <div class="row-actions" style="margin-top:12px;">
+                    <button class="btn btn-primary btn-sm" data-adm-restore="${esc(l.id)}">Restore</button>
+                    <button class="btn btn-danger btn-sm" data-adm-permdel="${esc(l.id)}" data-ref="${esc(l.ref_code)}">Permanent Delete</button>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          ` : `<div class="card" style="text-align:center;padding:30px;"><h3>Trash is empty</h3><p class="muted" style="margin-top:6px;">Soft-deleted listings appear here for recovery or permanent removal.</p></div>`}
+        `;
+      }
+
+      function renderAdminGovernance() {
+        const activeCount = state.listings.filter((l) => !l.deleted_at).length;
+        const trashCount = state.listings.filter((l) => l.deleted_at).length;
+        return `
+          <div class="row-between"><div><div class="eyebrow amber">Admin Desk</div><h1>Capacity & Governance</h1></div><span class="badge green">RLS Enforced</span></div>
+          <div class="split-equal">
+            <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+              <h3>Active Admins (public.sfr_admins)</h3>
+              ${state.adminsList.map((a) => `<div class="kv-row"><strong>${esc(a.email)}</strong><span class="tiny">${esc(fmtDateTime(a.added_at))}</span></div>`).join('')}
+              ${state.adminsList.length < 2 ? `<p class="tiny" style="color:var(--amber);">Slot open for 2nd admin email — insert via Supabase SQL Editor or ask the assistant.</p>` : ''}
+            </div>
+            <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+              <h3>Platform & Security</h3>
+              <div class="kv-row"><span class="tiny">Supabase Project</span><strong class="mono">wvcbtaeeplsddnuhtbyb</strong></div>
+              <div class="kv-row"><span class="tiny">Database Tables</span><span>Isolated <code>sfr_*</code> schema</span></div>
+              <div class="kv-row"><span class="tiny">Realtime Tables</span><span><code>sfr_listings</code>, <code>sfr_activity_log</code></span></div>
+              <div class="kv-row"><span class="tiny">Anti-Spam Guard</span><span>Max 3/hr · Max 5 open / donor</span></div>
+              <div class="kv-row"><span class="tiny">Record Counts</span><span>${activeCount} live · ${trashCount} trash · ${state.allProfiles.length} users · ${state.activityLog.length} logs</span></div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Event Bindings
+      function bindCopyRefs(scope = document) {
+        scope.querySelectorAll('[data-copy-ref]').forEach((b) => {
+          b.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const code = b.dataset.copyRef;
+            try { await navigator.clipboard.writeText(code); showToast(`Copied ${code}`); }
+            catch { showToast(`Ref: ${code}`); }
+          });
+        });
+      }
+
+      function bindAdminListingButtons(scope = document) {
+        scope.querySelectorAll('[data-adm-act]').forEach((b) => {
+          b.onclick = async (e) => {
+            e.stopPropagation();
+            const id = b.dataset.id;
+            const act = b.dataset.admAct;
+            b.disabled = true;
+            let err = null;
+            if (act === 'unclaim') {
+              ({ error: err } = await sb.rpc('sfr_unclaim_listing', { p_listing_id: id }));
+            } else {
+              ({ error: err } = await sb.from('sfr_listings').update({ status: act }).eq('id', id));
+            }
+            if (err) { b.disabled = false; return showToast(err.message, true); }
+            await loadAllData();
+            if (state.drawerListingId === id) openDetailDrawer(id);
+            render();
+            showToast(act === 'unclaim' ? 'Claim released.' : `Updated to ${act.replace('_', ' ')}.`);
+          };
+        });
+        scope.querySelectorAll('[data-adm-softdel]').forEach((b) => {
+          b.onclick = (e) => {
+            e.stopPropagation();
+            const l = state.listings.find((x) => x.id === b.dataset.admSoftdel);
+            if (l) triggerSoftDelete(l);
+          };
+        });
+        scope.querySelectorAll('[data-adm-restore]').forEach((b) => {
+          b.onclick = async (e) => {
+            e.stopPropagation();
+            const { error } = await sb.rpc('sfr_restore_listing', { p_listing_id: b.dataset.admRestore });
+            if (error) return showToast(error.message, true);
+            await loadAllData(); closeDrawer(); render(); showToast('Listing restored.');
+          };
+        });
+        scope.querySelectorAll('[data-adm-permdel]').forEach((b) => {
+          b.onclick = () => {
+            const id = b.dataset.admPermdel;
+            const ref = b.dataset.ref;
+            openConfirmModal(`Permanently delete ${ref}?`, 'This removes the listing from the database permanently. An audit log entry will remain.', 'Permanent Delete', async () => {
+              const { error } = await sb.from('sfr_listings').delete().eq('id', id);
+              if (error) return showToast(error.message, true);
+              await loadAllData(); render(); showToast(`${ref} permanently deleted.`);
+            });
+          };
+        });
       }
 
       // Main Render
       function render() {
         const app = document.getElementById('app');
-
         if (state.loading) {
           app.className = 'app-shell auth-mode';
-          app.innerHTML = `<div class="muted" style="font-weight:700;">Connecting to Supabase...</div>`;
+          app.innerHTML = `<div class="muted" style="font-weight:700;">Loading Save Meal...</div>`;
           return;
         }
-
         if (!state.user) return renderAuth();
 
+        const route = currentRoute();
         app.className = 'app-shell';
-        const bodyHtml = !state.profile && !state.isAdmin
-          ? `<div class="card" style="text-align:center;padding:30px;"><h3>Complete onboarding to continue</h3></div>`
-          : state.view === 'admin' && state.isAdmin
-            ? renderAdminBody()
-            : state.view === 'profile' && state.profile
-              ? renderProfileBody()
-              : !state.profile
-                ? `<div class="card" style="text-align:center;padding:30px;"><h3>Complete onboarding to continue</h3></div>`
-                : state.profile.role === 'donor'
-                  ? renderDonorBody()
-                  : renderReceiverBody();
 
-        app.innerHTML = `
-          ${renderNavbar()}
-          <main class="main-wrap">${bodyHtml}</main>
-        `;
+        let body = '';
+        if (!state.profile && !state.isAdmin) body = `<div class="card" style="text-align:center;padding:30px;"><h3>Complete onboarding to continue</h3></div>`;
+        else if (route === '#/admin/overview') body = renderAdminOverview();
+        else if (route === '#/admin/listings') body = renderAdminListings();
+        else if (route === '#/admin/activity') body = renderAdminActivity();
+        else if (route === '#/admin/users') body = renderAdminUsers();
+        else if (route === '#/admin/trash') body = renderAdminTrash();
+        else if (route === '#/admin/governance') body = renderAdminGovernance();
+        else if (route === '#/donor') body = renderDonorView();
+        else if (route === '#/pickups') body = renderPickupsView();
+        else if (route === '#/profile') body = renderProfileView();
+        else body = renderBrowseView();
 
-        bindNavbar();
-        renderOnboardingModal();
+        app.innerHTML = `${renderNavbar(route)}<main class="main-wrap">${body}</main>`;
 
-        // Bind Donor actions
-        document.getElementById('post-form')?.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const title = document.getElementById('d-title').value.trim();
-          const diet_type = document.getElementById('d-diet').value;
-          const servings = Math.max(1, parseInt(document.getElementById('d-servings').value || '1', 10));
-          const pickup_location = document.getElementById('d-location').value.trim();
-          const expRaw = document.getElementById('d-expires').value;
-          const notes = document.getElementById('d-notes').value.trim();
-          const expiresAt = new Date(expRaw);
-          if (Number.isNaN(expiresAt.getTime()) || expiresAt <= new Date()) {
-            return showToast('Pickup-before time must be in the future.', true);
-          }
-
-          const { error } = await sb.from('sfr_listings').insert({
-            donor_id: state.user.id,
-            title,
-            diet_type,
-            servings,
-            pickup_location,
-            expires_at: expiresAt.toISOString(),
-            notes: notes || null,
-            status: 'available'
-          });
-
-          if (error) return showToast(error.message, true);
-          showToast('Surplus food posted live.');
-          await loadProfileAndData();
-          render();
+        // Global nav & chrome bindings
+        document.querySelectorAll('[data-go]').forEach((el) => {
+          el.onclick = () => { location.hash = el.dataset.go; };
         });
+        document.getElementById('btn-notifs')?.addEventListener('click', openNotifsModal);
+        document.getElementById('btn-signout')?.addEventListener('click', () => sb.auth.signOut());
+        bindCopyRefs();
+        bindAdminListingButtons();
+        renderOnboardingIfNeeded();
 
-        document.querySelectorAll('[data-mark-picked]').forEach((b) => {
-          b.onclick = async () => {
-            const { error } = await sb
-              .from('sfr_listings')
-              .update({ status: 'picked_up' })
-              .eq('id', b.dataset.markPicked)
-              .eq('donor_id', state.user.id);
-            if (error) return showToast(error.message, true);
-            showToast('Marked as Picked Up.');
-            await loadProfileAndData();
-            render();
-          };
-        });
-
-        document.querySelectorAll('[data-cancel-listing]').forEach((b) => {
-          b.onclick = async () => {
-            const { error } = await sb
-              .from('sfr_listings')
-              .update({ status: 'cancelled' })
-              .eq('id', b.dataset.cancelListing)
-              .eq('donor_id', state.user.id);
-            if (error) return showToast(error.message, true);
-            showToast('Listing cancelled.');
-            await loadProfileAndData();
-            render();
-          };
-        });
-
-        // Bind Receiver actions
-        document.querySelectorAll('[data-rtab]').forEach((b) => {
-          b.onclick = () => { state.receiverTab = b.dataset.rtab; render(); };
-        });
-
-        document.querySelectorAll('[data-diet]').forEach((b) => {
-          b.onclick = () => { state.dietFilter = b.dataset.diet; render(); };
-        });
-
+        // Browse bindings
+        const bq = document.getElementById('browse-q');
+        if (bq) bq.oninput = (e) => { state.filters.browseQ = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById('browse-q'); n.focus(); n.setSelectionRange(pos, pos); };
+        document.querySelectorAll('[data-bdiet]').forEach((b) => { b.onclick = () => { state.filters.browseDiet = b.dataset.bdiet; render(); }; });
+        document.querySelectorAll('[data-bcat]').forEach((b) => { b.onclick = () => { state.filters.browseCategory = b.dataset.bcat; render(); }; });
         document.querySelectorAll('[data-claim]').forEach((b) => {
           b.onclick = async () => {
             b.disabled = true;
             const { error } = await sb.rpc('sfr_claim_listing', { p_listing_id: b.dataset.claim });
-            if (error) {
-              b.disabled = false;
-              return showToast(error.message, true);
-            }
-            state.receiverTab = 'pickups';
-            showToast('Pickup claimed! Donor contact details are now visible.');
-            await loadProfileAndData();
-            render();
+            if (error) { b.disabled = false; return showToast(error.message, true); }
+            await loadAllData(); location.hash = '#/pickups'; render(); showToast('Pickup claimed!');
           };
         });
-
         document.querySelectorAll('[data-unclaim]').forEach((b) => {
           b.onclick = async () => {
             b.disabled = true;
             const { error } = await sb.rpc('sfr_unclaim_listing', { p_listing_id: b.dataset.unclaim });
-            if (error) {
-              b.disabled = false;
-              return showToast(error.message, true);
-            }
-            showToast('Claim released back to the live feed.');
-            await loadProfileAndData();
-            render();
-          };
-        });
-
-        // Bind Admin moderation actions
-        document.querySelectorAll('[data-adm-status]').forEach((b) => {
-          b.onclick = async () => {
-            b.disabled = true;
-            const nextStatus = b.dataset.admStatus;
-            const { error } = await sb
-              .from('sfr_listings')
-              .update({ status: nextStatus })
-              .eq('id', b.dataset.admId);
             if (error) { b.disabled = false; return showToast(error.message, true); }
-            showToast(`Listing marked ${nextStatus.replace('_', ' ')}.`);
-            await loadProfileAndData();
-            render();
+            await loadAllData(); render(); showToast('Claim released.');
           };
         });
 
-        document.querySelectorAll('[data-adm-delete]').forEach((b) => {
+        // Donor form bindings
+        const syncDraft = () => {
+          const d = state.donorDraft;
+          if (document.getElementById('df-title')) d.title = document.getElementById('df-title').value;
+          if (document.getElementById('df-diet')) d.diet_type = document.getElementById('df-diet').value;
+          if (document.getElementById('df-serv')) d.servings = document.getElementById('df-serv').value;
+          if (document.getElementById('df-cue')) d.drop_off_note = document.getElementById('df-cue').value;
+          if (document.getElementById('df-notes')) d.notes = document.getElementById('df-notes').value;
+          if (document.getElementById('df-cat-other')) d.categoryOther = document.getElementById('df-cat-other').value;
+          if (document.getElementById('df-loc-other')) d.locationOther = document.getElementById('df-loc-other').value;
+        };
+        document.querySelectorAll('[data-dcat]').forEach((b) => { b.onclick = () => { syncDraft(); state.donorDraft.category = b.dataset.dcat; render(); }; });
+        document.querySelectorAll('[data-dloc]').forEach((b) => { b.onclick = () => { syncDraft(); state.donorDraft.locationChip = b.dataset.dloc; render(); }; });
+        document.getElementById('donor-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          syncDraft();
+          const d = state.donorDraft;
+          const cat = d.category === 'Other' ? d.categoryOther.trim() || 'Other' : d.category;
+          const loc = d.locationChip === 'Other' ? d.locationOther.trim() : d.locationChip;
+          const exp = new Date(document.getElementById('df-exp').value);
+          if (Number.isNaN(exp.getTime()) || exp <= new Date()) return showToast('Expiry must be in the future.', true);
+          const { data, error } = await sb.from('sfr_listings').insert({
+            donor_id: state.user.id,
+            title: d.title.trim(),
+            category: cat,
+            diet_type: d.diet_type,
+            servings: Math.max(1, parseInt(d.servings || '1', 10)),
+            pickup_location: loc,
+            drop_off_note: d.drop_off_note.trim() || null,
+            expires_at: exp.toISOString(),
+            notes: d.notes.trim() || null,
+            status: 'available'
+          }).select('ref_code').single();
+          if (error) return showToast(error.message, true);
+          state.lastPostedRef = data.ref_code;
+          d.title = ''; d.drop_off_note = ''; d.notes = '';
+          await loadAllData(); render(); showToast(`Posted live! Ref: ${data.ref_code}`);
+        });
+        document.querySelectorAll('[data-donor-status]').forEach((b) => {
           b.onclick = async () => {
-            if (!window.confirm('Permanently delete this listing? This cannot be undone.')) return;
-            b.disabled = true;
-            const { error } = await sb
-              .from('sfr_listings')
-              .delete()
-              .eq('id', b.dataset.admDelete);
-            if (error) { b.disabled = false; return showToast(error.message, true); }
-            showToast('Listing deleted.');
-            await loadProfileAndData();
-            render();
+            const { error } = await sb.from('sfr_listings').update({ status: b.dataset.donorStatus }).eq('id', b.dataset.id).eq('donor_id', state.user.id);
+            if (error) return showToast(error.message, true);
+            await loadAllData(); render(); showToast(`Updated to ${b.dataset.donorStatus.replace('_', ' ')}.`);
           };
         });
+        document.querySelectorAll('[data-softdel]').forEach((b) => {
+          b.onclick = () => { const l = state.listings.find((x) => x.id === b.dataset.softdel); if (l) triggerSoftDelete(l); };
+        });
 
-        // Bind Profile actions
+        // Profile bindings
+        const prPhone = document.getElementById('pr-phone');
+        if (prPhone) prPhone.addEventListener('input', () => format55Input(prPhone));
         let nextRole = state.profile?.role || 'receiver';
         document.querySelectorAll('[data-prole]').forEach((b) => {
-          b.onclick = () => {
-            nextRole = b.dataset.prole;
-            document.querySelectorAll('[data-prole]').forEach((x) => x.classList.toggle('on', x === b));
-          };
+          b.onclick = () => { nextRole = b.dataset.prole; document.querySelectorAll('[data-prole]').forEach((x) => x.classList.toggle('on', x === b)); };
         });
-
-        document.getElementById('prof-signout')?.addEventListener('click', async () => {
-          await sb.auth.signOut();
-        });
-
+        document.getElementById('prof-signout')?.addEventListener('click', () => sb.auth.signOut());
         document.getElementById('profile-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const full_name = document.getElementById('pr-name').value.trim();
-          const phoneDigits = normalizePhone(document.getElementById('pr-phone').value);
-          const org_name = document.getElementById('pr-org').value.trim();
-          if (phoneDigits.length !== 10) return showToast('Enter a valid 10-digit phone number.', true);
-
-          const { error } = await sb
-            .from('sfr_profiles')
-            .update({ role: nextRole, full_name, phone: `+91${phoneDigits}`, org_name })
-            .eq('id', state.user.id);
-
+          const digits = normalizePhone(prPhone.value);
+          if (digits.length !== 10) return showToast('Enter a valid 10-digit +91 mobile number.', true);
+          const { error } = await sb.from('sfr_profiles').update({
+            role: nextRole,
+            full_name: document.getElementById('pr-name').value.trim(),
+            phone: `+91${digits}`,
+            org_name: document.getElementById('pr-org').value.trim()
+          }).eq('id', state.user.id);
           if (error) return showToast(error.message, true);
-          state.view = 'main';
-          await loadProfileAndData();
-          render();
-          showToast(`Profile updated (${nextRole}).`);
+          await loadAllData();
+          location.hash = nextRole === 'donor' ? '#/donor' : '#/browse';
+          render(); showToast(`Profile saved (${nextRole}).`);
         });
+
+        // Admin filter & drawer bindings
+        document.querySelectorAll('[data-kpi-status]').forEach((b) => {
+          b.onclick = () => { state.filters.adminStatus = b.dataset.kpiStatus; location.hash = '#/admin/listings'; };
+        });
+        document.querySelectorAll('[data-open-drawer]').forEach((el) => {
+          el.addEventListener('click', (e) => { if (e.target.closest('[data-copy-ref]')) return; openDetailDrawer(el.dataset.openDrawer); });
+        });
+        const aq = document.getElementById('adm-q');
+        if (aq) aq.oninput = (e) => { state.filters.adminQ = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById('adm-q'); n.focus(); n.setSelectionRange(pos, pos); };
+        document.querySelectorAll('[data-ast]').forEach((b) => { b.onclick = () => { state.filters.adminStatus = b.dataset.ast; render(); }; });
+        document.querySelectorAll('[data-adiet]').forEach((b) => { b.onclick = () => { state.filters.adminDiet = b.dataset.adiet; render(); }; });
+        const actQ = document.getElementById('act-q');
+        if (actQ) actQ.oninput = (e) => { state.filters.activityQ = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById('act-q'); n.focus(); n.setSelectionRange(pos, pos); };
+        const uq = document.getElementById('usr-q');
+        if (uq) uq.oninput = (e) => { state.filters.usersQ = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById('usr-q'); n.focus(); n.setSelectionRange(pos, pos); };
+        document.querySelectorAll('[data-urole]').forEach((b) => { b.onclick = () => { state.filters.usersRole = b.dataset.urole; render(); }; });
       }
 
-      // Auth Lifecycle & Boot
+      window.addEventListener('hashchange', () => { closeDrawer(); render(); window.scrollTo(0, 0); });
+
       sb.auth.onAuthStateChange(async (event, session) => {
         if (event === 'PASSWORD_RECOVERY') {
-          state.user = session?.user || null;
-          state.loading = false;
-          const modal = document.getElementById('modal-root');
-          modal.classList.remove('hidden');
-          modal.innerHTML = `
-            <form id="recovery-form" class="modal-box beam-card">
-              <div>
-                <div class="eyebrow">Password Reset</div>
-                <h2 style="margin-top:4px;">Set a new password</h2>
-                <p class="muted" style="margin-top:4px;">Choose a new password for ${esc(state.user?.email || 'your account')}.</p>
-              </div>
-              <div class="flow-divider"></div>
-              <div class="field">
-                <label for="rec-pw">New Password</label>
-                <input id="rec-pw" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters">
-              </div>
-              <button class="btn btn-primary btn-full" type="submit">Update Password</button>
-            </form>
-          `;
-          document.getElementById('recovery-form').onsubmit = async (ev) => {
+          state.user = session?.user || null; state.loading = false;
+          const m = document.getElementById('modal-root');
+          m.classList.remove('hidden');
+          m.innerHTML = `<form id="rec-form" class="modal-box beam-card"><div><div class="eyebrow">Password Reset</div><h2>Set a new password</h2></div><div class="field"><label for="rec-pw">New Password</label><input id="rec-pw" type="password" autocomplete="new-password" minlength="6" required></div><button class="btn btn-primary btn-full" type="submit">Update Password</button></form>`;
+          document.getElementById('rec-form').onsubmit = async (ev) => {
             ev.preventDefault();
-            const password = document.getElementById('rec-pw').value;
-            const { error } = await sb.auth.updateUser({ password });
+            const { error } = await sb.auth.updateUser({ password: document.getElementById('rec-pw').value });
             if (error) return showToast(error.message, true);
-            modal.classList.add('hidden');
-            showToast('Password updated.');
-            await loadProfileAndData();
-            render();
+            closeModal(); showToast('Password updated.'); await loadAllData(); render();
           };
           return;
         }
         const nextUser = session?.user || null;
         const changed = (nextUser?.id || null) !== (state.user?.id || null);
         state.user = nextUser;
-        if (changed) {
-          state.view = 'main';
-          subscribeRealtime();
-        }
-        await loadProfileAndData();
+        if (changed) subscribeRealtime();
+        await loadAllData();
         state.loading = false;
         render();
       });
 
-      // Refresh countdown badges every 30s
-      setInterval(() => {
-        if (state.user && state.profile && state.view === 'main') render();
-      }, 30000);
+      setInterval(() => { if (state.user && state.profile && !state.drawerListingId) render(); }, 30000);
 
-      // Service Worker
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').then((reg) => reg.update().catch(() => {})).catch(() => {});
-        });
+        window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').then((r) => r.update().catch(() => {})).catch(() => {}); });
       }
 
-      // Initial session check
       (async () => {
         const { data } = await sb.auth.getSession();
         state.user = data?.session?.user || null;
         subscribeRealtime();
-        await loadProfileAndData();
+        await loadAllData();
         state.loading = false;
         render();
       })();

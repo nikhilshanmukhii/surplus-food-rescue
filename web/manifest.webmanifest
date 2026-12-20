@@ -1,8 +1,8 @@
 {
-  "name": "Surplus Food Rescue",
-  "short_name": "Food Rescue",
-  "description": "Rescue fresh surplus meals and discounted deals in 10 seconds with verified pickup codes.",
-  "start_url": "/#/login",
+  "name": "Save Meal",
+  "short_name": "Save Meal",
+  "description": "Share fresh surplus meals and claim nearby pickups in real time.",
+  "start_url": "/#/browse",
   "display": "standalone",
   "background_color": "#F6F8F7",
   "theme_color": "#07261C",
