@@ -765,7 +765,9 @@
       const state = {
         user: null,
         profile: null,
-        view: 'main', // 'main' | 'profile'
+        isAdmin: false,
+        allProfiles: [],
+        view: 'main', // 'main' | 'profile' | 'admin'
         receiverTab: 'browse', // 'browse' | 'pickups'
         dietFilter: 'all', // 'all' | 'veg' | 'non_veg' | 'vegan'
         listings: [],
@@ -858,21 +860,21 @@
 
       // Data loading
       async function loadProfileAndData() {
-        if (!state.user) { state.profile = null; state.listings = []; return; }
+        if (!state.user) { state.profile = null; state.isAdmin = false; state.allProfiles = []; state.listings = []; return; }
 
-        const { data: prof, error: pErr } = await sb
-          .from('sfr_profiles')
-          .select('*')
-          .eq('id', state.user.id)
-          .maybeSingle();
+        const [{ data: prof, error: pErr }, { data: adminRow }] = await Promise.all([
+          sb.from('sfr_profiles').select('*').eq('id', state.user.id).maybeSingle(),
+          sb.from('sfr_admins').select('email').maybeSingle()
+        ]);
 
         if (pErr) {
           showToast(pErr.message, true);
           return;
         }
         state.profile = prof;
+        state.isAdmin = Boolean(adminRow && adminRow.email);
 
-        if (!prof) {
+        if (!prof && !state.isAdmin) {
           state.listings = [];
           return;
         }
@@ -880,7 +882,7 @@
         const { data: rows, error: lErr } = await sb
           .from('sfr_listings')
           .select('*')
-          .order('expires_at', { ascending: true });
+          .order('created_at', { ascending: false });
 
         if (lErr) {
           showToast(lErr.message, true);
@@ -888,22 +890,30 @@
         }
         state.listings = rows || [];
 
-        // Fetch matched donor/receiver profiles ONLY for claimed/picked_up listings (allowed by RLS)
-        const ids = new Set();
-        state.listings.forEach((l) => {
-          if (l.status === 'claimed' || l.status === 'picked_up') {
-            if (l.donor_id && l.donor_id !== state.user.id) ids.add(l.donor_id);
-            if (l.claimed_by && l.claimed_by !== state.user.id) ids.add(l.claimed_by);
-          }
-        });
-
-        state.profileMap = { [state.user.id]: prof };
-        if (ids.size > 0) {
-          const { data: matched } = await sb
+        state.profileMap = prof ? { [state.user.id]: prof } : {};
+        if (state.isAdmin) {
+          const { data: everyone } = await sb
             .from('sfr_profiles')
-            .select('id, full_name, phone, org_name, role')
-            .in('id', [...ids]);
-          (matched || []).forEach((m) => { state.profileMap[m.id] = m; });
+            .select('id, full_name, phone, org_name, role, created_at')
+            .order('created_at', { ascending: false });
+          state.allProfiles = everyone || [];
+          state.allProfiles.forEach((m) => { state.profileMap[m.id] = m; });
+        } else {
+          state.allProfiles = [];
+          const ids = new Set();
+          state.listings.forEach((l) => {
+            if (l.status === 'claimed' || l.status === 'picked_up') {
+              if (l.donor_id && l.donor_id !== state.user.id) ids.add(l.donor_id);
+              if (l.claimed_by && l.claimed_by !== state.user.id) ids.add(l.claimed_by);
+            }
+          });
+          if (ids.size > 0) {
+            const { data: matched } = await sb
+              .from('sfr_profiles')
+              .select('id, full_name, phone, org_name, role')
+              .in('id', [...ids]);
+            (matched || []).forEach((m) => { state.profileMap[m.id] = m; });
+          }
         }
       }
 
@@ -1113,12 +1123,13 @@
               <div class="brand" id="nav-home">
                 <img src="assets/icon-192.png" alt="Logo">
                 <div style="min-width:0;">
-                  <div class="brand-title">Surplus Food Rescue</div>
+                  <div class="brand-title">Surplus Food Rescue ${state.isAdmin ? '<span class="badge amber" style="margin-left:6px;vertical-align:middle;">Admin</span>' : ''}</div>
                   <div class="brand-sub"><span class="live-dot"></span>Live · ${esc(roleTxt)}</div>
                 </div>
               </div>
               <div class="nav-actions">
                 <button class="btn btn-ghost btn-sm" id="nav-main">${state.view === 'main' ? (state.profile?.role === 'donor' ? 'Donations' : 'Food Feed') : 'Back'}</button>
+                ${state.isAdmin ? `<button class="btn btn-ghost btn-sm" id="nav-admin" style="${state.view === 'admin' ? 'border-color:var(--amber);color:var(--amber);' : ''}">Moderation</button>` : ''}
                 <button class="btn btn-ghost btn-sm" id="nav-profile">Profile</button>
                 <button class="btn btn-ghost btn-sm nav-label-hide-sm" id="nav-signout">Sign Out</button>
               </div>
@@ -1131,6 +1142,7 @@
       function bindNavbar() {
         document.getElementById('nav-home')?.addEventListener('click', () => { state.view = 'main'; render(); });
         document.getElementById('nav-main')?.addEventListener('click', () => { state.view = 'main'; render(); });
+        document.getElementById('nav-admin')?.addEventListener('click', () => { state.view = 'admin'; render(); });
         document.getElementById('nav-profile')?.addEventListener('click', () => { state.view = 'profile'; render(); });
         document.getElementById('nav-signout')?.addEventListener('click', async () => {
           await sb.auth.signOut();
@@ -1447,6 +1459,95 @@
         `;
       }
 
+      // Admin Moderation View (visible only when email is in public.sfr_admins)
+      function renderAdminBody() {
+        const total = state.listings.length;
+        const available = state.listings.filter((l) => l.status === 'available').length;
+        const claimed = state.listings.filter((l) => l.status === 'claimed').length;
+        const pickedUp = state.listings.filter((l) => l.status === 'picked_up').length;
+
+        return `
+          <section class="hero-strip">
+            <div class="hero-body">
+              <div>
+                <div class="eyebrow" style="color:var(--amber);">Admin Moderation</div>
+                <h1>Moderate <span class="editorial-accent">all listings.</span></h1>
+                <p class="muted" style="margin-top:4px;">${total} total · ${available} available · ${claimed} claimed · ${pickedUp} picked up · ${state.allProfiles.length} member(s)</p>
+              </div>
+              <span class="badge amber">Allowlisted Admin</span>
+            </div>
+            <div class="flow-divider slow"></div>
+          </section>
+
+          <section style="display:flex;flex-direction:column;gap:12px;">
+            <div class="row-between">
+              <h2>All Food Listings</h2>
+              <span class="tiny">RLS-verified moderation access</span>
+            </div>
+
+            ${state.listings.length ? `
+              <div class="cards-grid">
+                ${state.listings.map((l) => {
+                  const donor = state.profileMap[l.donor_id];
+                  const receiver = l.claimed_by ? state.profileMap[l.claimed_by] : null;
+                  const active = l.status === 'available' || l.status === 'claimed';
+                  return `
+                    <article class="${active ? `beam-card ${l.status === 'claimed' ? 'amber' : 'subtle'}` : 'card'}">
+                      <div class="listing-card-inner" style="${active ? '' : 'padding:0;'}">
+                        <div class="row-between">
+                          <div class="row-actions" style="gap:6px;">
+                            ${statusBadge(l.status)}
+                            <span class="badge teal">${esc(dietLabel(l.diet_type))}</span>
+                          </div>
+                          <span class="tiny">${esc(fmtCountdown(l.expires_at))}</span>
+                        </div>
+                        <div>
+                          <h3>${esc(l.title)}</h3>
+                          <p class="tiny" style="margin-top:3px;">${l.servings} serving(s) · ${esc(l.pickup_location)} · Until ${esc(fmtDateTime(l.expires_at))}</p>
+                          ${l.notes ? `<p class="muted" style="margin-top:5px;">${esc(l.notes)}</p>` : ''}
+                        </div>
+                        ${renderFlowTracker(l.status)}
+                        <div class="contact-box">
+                          <span class="tiny"><strong>Donor:</strong> ${esc(donor ? `${donor.full_name} (${donor.org_name || 'Donor'}) · ${fmtPhone(donor.phone)}` : l.donor_id)}</span>
+                          ${receiver ? `<span class="tiny"><strong>Receiver:</strong> ${esc(`${receiver.full_name} (${receiver.org_name || 'Receiver'}) · ${fmtPhone(receiver.phone)}`)}</span>` : ''}
+                        </div>
+                        <div class="row-actions">
+                          ${l.status !== 'picked_up' ? `<button class="btn btn-primary btn-sm" data-adm-status="picked_up" data-adm-id="${esc(l.id)}">Mark Picked Up</button>` : ''}
+                          ${l.status !== 'cancelled' && l.status !== 'picked_up' ? `<button class="btn btn-ghost btn-sm" data-adm-status="cancelled" data-adm-id="${esc(l.id)}">Cancel</button>` : ''}
+                          <button class="btn btn-danger btn-sm" data-adm-delete="${esc(l.id)}">Delete</button>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="card" style="text-align:center;padding:28px;">
+                <h3>No listings yet</h3>
+                <p class="muted" style="margin-top:6px;">Posted donations will appear here for moderation.</p>
+              </div>
+            `}
+          </section>
+
+          <section style="display:flex;flex-direction:column;gap:10px;">
+            <h2>Registered Members (${state.allProfiles.length})</h2>
+            ${state.allProfiles.length ? `
+              <div class="cards-grid">
+                ${state.allProfiles.map((u) => `
+                  <div class="card" style="padding:14px;">
+                    <div class="row-between">
+                      <strong>${esc(u.full_name)}</strong>
+                      <span class="badge ${u.role === 'donor' ? 'green' : 'teal'}">${esc(u.role)}</span>
+                    </div>
+                    <div class="tiny" style="margin-top:4px;">${esc(u.org_name || 'No organization')} · ${esc(fmtPhone(u.phone))}</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="card"><p class="tiny">No profiles registered yet.</p></div>`}
+          </section>
+        `;
+      }
+
       // Main Render
       function render() {
         const app = document.getElementById('app');
@@ -1460,13 +1561,17 @@
         if (!state.user) return renderAuth();
 
         app.className = 'app-shell';
-        const bodyHtml = !state.profile
+        const bodyHtml = !state.profile && !state.isAdmin
           ? `<div class="card" style="text-align:center;padding:30px;"><h3>Complete onboarding to continue</h3></div>`
-          : state.view === 'profile'
-            ? renderProfileBody()
-            : state.profile.role === 'donor'
-              ? renderDonorBody()
-              : renderReceiverBody();
+          : state.view === 'admin' && state.isAdmin
+            ? renderAdminBody()
+            : state.view === 'profile' && state.profile
+              ? renderProfileBody()
+              : !state.profile
+                ? `<div class="card" style="text-align:center;padding:30px;"><h3>Complete onboarding to continue</h3></div>`
+                : state.profile.role === 'donor'
+                  ? renderDonorBody()
+                  : renderReceiverBody();
 
         app.innerHTML = `
           ${renderNavbar()}
@@ -1568,6 +1673,37 @@
               return showToast(error.message, true);
             }
             showToast('Claim released back to the live feed.');
+            await loadProfileAndData();
+            render();
+          };
+        });
+
+        // Bind Admin moderation actions
+        document.querySelectorAll('[data-adm-status]').forEach((b) => {
+          b.onclick = async () => {
+            b.disabled = true;
+            const nextStatus = b.dataset.admStatus;
+            const { error } = await sb
+              .from('sfr_listings')
+              .update({ status: nextStatus })
+              .eq('id', b.dataset.admId);
+            if (error) { b.disabled = false; return showToast(error.message, true); }
+            showToast(`Listing marked ${nextStatus.replace('_', ' ')}.`);
+            await loadProfileAndData();
+            render();
+          };
+        });
+
+        document.querySelectorAll('[data-adm-delete]').forEach((b) => {
+          b.onclick = async () => {
+            if (!window.confirm('Permanently delete this listing? This cannot be undone.')) return;
+            b.disabled = true;
+            const { error } = await sb
+              .from('sfr_listings')
+              .delete()
+              .eq('id', b.dataset.admDelete);
+            if (error) { b.disabled = false; return showToast(error.message, true); }
+            showToast('Listing deleted.');
             await loadProfileAndData();
             render();
           };
