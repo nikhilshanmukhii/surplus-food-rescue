@@ -1,4 +1,4 @@
-const CACHE_NAME = 'surplus-food-shell-v1';
+const CACHE_NAME = 'save-meal-shell-v3';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
