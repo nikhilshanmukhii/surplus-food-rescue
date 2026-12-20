@@ -1,0 +1,23 @@
+{
+  "name": "Surplus Food Rescue",
+  "short_name": "Food Rescue",
+  "description": "Rescue fresh surplus meals and discounted deals in 10 seconds with verified pickup codes.",
+  "start_url": "/#/login",
+  "display": "standalone",
+  "background_color": "#F6F8F7",
+  "theme_color": "#07261C",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

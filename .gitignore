@@ -1,0 +1,13 @@
+backups/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+playwright-report/
+test-results/
+_tmp_*
+*.tmp.png
+
+server/surplus_food.db*
+server/uploads/

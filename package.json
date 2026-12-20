@@ -1,0 +1,14 @@
+{
+  "name": "surplus-food-rescue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Surplus Food Rescue web portal with built-in SQLite backend and Supabase-ready schema.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.mjs",
+    "check": "node --check server/server.mjs"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
